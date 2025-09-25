@@ -324,7 +324,7 @@ missing module named 'OpenSSL.crypto' - imported by urllib3.contrib.pyopenssl (d
 missing module named OpenSSL - imported by urllib3.contrib.pyopenssl (top-level)
 missing module named pyodide - imported by urllib3.contrib.emscripten.fetch (top-level)
 missing module named js - imported by urllib3.contrib.emscripten.fetch (top-level)
-missing module named pydantic.BaseModel - imported by pydantic (conditional), pydantic.deprecated.copy_internals (delayed, conditional), pydantic._internal._generate_schema (delayed, conditional), fastapi.exceptions (top-level), fastapi.types (top-level), fastapi._compat (top-level), fastapi.openapi.models (top-level), fastapi.security.http (top-level), fastapi.utils (top-level), fastapi.encoders (top-level), fastapi.routing (top-level), D:\Python Project\Printing_API_v2.0.5\main.py (top-level), func (top-level), update_func (top-level), SB_Walmart (top-level)
+missing module named pydantic.BaseModel - imported by pydantic (conditional), pydantic.deprecated.copy_internals (delayed, conditional), pydantic._internal._generate_schema (delayed, conditional), fastapi.exceptions (top-level), fastapi.types (top-level), fastapi._compat (top-level), fastapi.openapi.models (top-level), fastapi.security.http (top-level), fastapi.utils (top-level), fastapi.encoders (top-level), fastapi.routing (top-level), D:\Printing Master\Backend\main.py (top-level), func (top-level), update_func (top-level), SB_Walmart (top-level)
 missing module named eval_type_backport - imported by pydantic._internal._typing_extra (delayed, optional)
 missing module named attr - imported by rich.pretty (optional)
 missing module named ipywidgets - imported by rich.live (delayed, conditional, optional)

@@ -108,13 +108,16 @@ def get_portal_data(orderID):
 def update_portal_printing(pi_number):
     printingDate = datetime.now().strftime("%Y-%m-%d")
     formatted_datetime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')  
-    if '_SAMPLE' not in pi_number or '_EXT' not in pi_number:
-        orderID = get_order_id(pi_number) 
-        # add here updated_at and also where we update status to 6
-        sql = f"""UPDATE orders SET status_id='7',updated_at='{formatted_datetime}' WHERE id='{orderID}' AND status_id='6'"""
-        conn = None
-        updated_rows = 0
-        try:
+    if '_SAMPLE' in pi_number or '_EXT' in pi_number:
+        return
+    
+    orderID = get_order_id(pi_number) 
+    sql = f"""UPDATE orders SET status_id='7',updated_at='{formatted_datetime}' WHERE id='{orderID}' AND status_id='6'"""
+    conn = None
+    # print('for status_id 7',sql)
+
+    updated_rows = 0
+    try:
                 params = config_tagid()
                 conn = psycopg2.connect(**params)
                 cur = conn.cursor()
@@ -122,68 +125,38 @@ def update_portal_printing(pi_number):
                 updated_rows = cur.rowcount
                 conn.commit()
                 cur.close()
-        except (Exception, psycopg2.DatabaseError) as error:
+    except (Exception, psycopg2.DatabaseError) as error:
                 PrintException()
                 print(error)
-        finally:
+    finally:
                 if conn is not None:
                     conn.close()
-    else:
-        pass
-
-# def allocate_portal_printing(pi_number, printingCode):
-#     printingDate = datetime.now().strftime("%Y-%m-%d")  
-#     if '_SAMPLE' not in pi_number or '_EXT' not in pi_number:
-#         orderID = get_order_id(pi_number)
-#         data = get_portal_data(orderID)
-#         if data is not None:
-#             if data.get('printer_code') is None:
-#                 sql = f"""UPDATE orders SET printer_code='{printingCode}', printer_date='{printingDate}', status_id='6' WHERE id='{orderID}' AND status_id='5'"""
-#                 conn = None
-#                 updated_rows = 0
-#                 try:
-#                     params = config_tagid()
-#                     conn = psycopg2.connect(**params)
-#                     cur = conn.cursor()
-#                     cur.execute(sql)
-#                     updated_rows = cur.rowcount
-#                     conn.commit()
-#                     cur.close()
-#                 except (Exception, psycopg2.DatabaseError) as error:
-#                     PrintException()
-#                     print(error)
-#                 finally:
-#                     if conn is not None:
-#                         conn.close()
-#         else:
-#             pass
-
-
+                
 def allocate_portal_printing(pi_number, printingCode):
     printingDate = datetime.now().strftime("%Y-%m-%d")  
     formatted_datetime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    if '_SAMPLE' not in pi_number or '_EXT' not in pi_number:
-        orderID = get_order_id(pi_number)
+    if '_SAMPLE' in pi_number or '_EXT' in pi_number:
+        return
+    orderID = get_order_id(pi_number)
 
-        sql = f"""UPDATE orders SET printer_code='{printingCode}', printer_date='{printingDate}', status_id='6',updated_at='{formatted_datetime}' WHERE id='{orderID}' AND (status_id='16' or status_id='5') AND printer_code ISNULL AND printer_date ISNULL"""
-        conn = None
-        updated_rows = 0
-        try:
-                    params = config_tagid()
-                    conn = psycopg2.connect(**params)
-                    cur = conn.cursor()
-                    cur.execute(sql)
-                    updated_rows = cur.rowcount
-                    conn.commit()
-                    cur.close()
-        except (Exception, psycopg2.DatabaseError) as error:
-                    PrintException()
-                    print(error)
-        finally:
-                    if conn is not None:
-                        conn.close()
-    else:
-        pass
+    sql = f"""UPDATE orders SET printer_code='{printingCode}', printer_date='{printingDate}', status_id='6',updated_at='{formatted_datetime}' WHERE id='{orderID}' AND (status_id='16' or status_id='5') AND printer_code ISNULL AND printer_date ISNULL"""
+    conn = None
+    # print('for status_id 6',sql)
+    updated_rows = 0
+    try:
+        params = config_tagid()
+        conn = psycopg2.connect(**params)
+        cur = conn.cursor()
+        cur.execute(sql)
+        updated_rows = cur.rowcount
+        conn.commit()
+        cur.close()
+    except (Exception, psycopg2.DatabaseError) as error:
+        PrintException()
+        print(error)
+    finally:
+         if conn is not None:
+            conn.close()
 
 def update_local_start(pi_number):
     current_date = datetime.now().strftime("%Y-%m-%d")     
@@ -293,7 +266,7 @@ def check_order_confirmed(brand, pi_number):
 def check_isdeleted(pi_number):
     orderID = get_order_id(pi_number) 
     sql = f"""SELECT count(*) FROM orders WHERE id={orderID} AND (status_id=11 OR delete_requested IS NOT NULL OR deleted_by IS NOT NULL OR deleted_at IS NOT NULL)"""
-    print('PORTAL',sql)
+    # print('PORTAL',sql)
     conn = None
     try:
         params = config_tagid()
@@ -313,10 +286,50 @@ def check_isdeleted(pi_number):
 def check_isdeleted_inorderdate(pi_number):
     orderID = get_order_id(pi_number) 
     sql = f"""SELECT COUNT(*) FROM public.order_date_tracker WHERE order_id='{orderID}' AND (status_id='11' OR deleted_at IS NOT NULL)"""
-    print('LOCAL',sql)
+    # print('LOCAL',sql)
     conn = None
     try:
         params = config()
+        conn = psycopg2.connect(**params)
+        cur = conn.cursor()
+        cur.execute(sql)
+        row = cur.fetchone()
+        cur.close()
+        return row[0]
+    except (Exception, psycopg2.DatabaseError) as error:
+        PrintException()
+        print(error)
+    finally:
+        if conn is not None:
+            conn.close()
+
+def check_isHold(pi_number):
+    orderID = get_order_id(pi_number) 
+    sql = f"""SELECT COUNT(*) FROM orders WHERE id={orderID} AND status_id='15'"""
+    print(sql)
+    conn = None
+    try:
+        params = config_tagid()
+        conn = psycopg2.connect(**params)
+        cur = conn.cursor()
+        cur.execute(sql)
+        row = cur.fetchone()
+        cur.close()
+        return row[0]
+    except (Exception, psycopg2.DatabaseError) as error:
+        PrintException()
+        print(error)
+    finally:
+        if conn is not None:
+            conn.close()
+
+def check_isHold_order_date_tracker(pi_number):
+    orderID = get_order_id(pi_number) 
+    sql = f"""SELECT COUNT(*) FROM order_date_tracker WHERE order_id='{orderID}' AND status_id='15'"""
+    print(sql)
+    conn = None
+    try:
+        params = config_tagid()
         conn = psycopg2.connect(**params)
         cur = conn.cursor()
         cur.execute(sql)

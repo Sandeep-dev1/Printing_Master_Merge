@@ -26,7 +26,7 @@ import json
 # import aiopg
 import asyncio
 
-from func import update_login_status, update_local_completed, update_local_start, update_portal_printing, allocate_portal_printing, save_log, logOut_func, check_order_confirmed,check_isdeleted,check_isdeleted_inorderdate
+from func import update_login_status, update_local_completed, update_local_start, update_portal_printing, allocate_portal_printing, save_log, logOut_func, check_order_confirmed,check_isdeleted,check_isdeleted_inorderdate,check_isHold,check_isHold_order_date_tracker
 from update_func import get_distinct_ean, get_pi_details_1, get_pi_details_2, get_pi_details_3, getQtyCheck, update_orders_tbl, update_details_tbl, get_distinct_status
 from update_func import get_distinct_eanno, update_order_status, update_order_status_failed, getPINumbers, determine_shift, get_details_count
 from update_func import update_machine, update_not_allocated, update_order_tbl_epc, get_orders_count, update_order_status_plclssim, update_machine_plclssim
@@ -677,8 +677,7 @@ async def epc_generation_func(data: epcGenerationList):
     brand = brand_pi[0]
     # print(brand)
 
-    # check if order is Deleted
-    # in portal data DB
+    # check order is Deleted
     order_count_check = check_isdeleted(pi_number) 
     if order_count_check is None:
          order_count_check=check_isdeleted_inorderdate(pi_number)
@@ -690,6 +689,13 @@ async def epc_generation_func(data: epcGenerationList):
     if order_count_check == 0:
         raise HTTPException(status_code=404, detail="PI and Artwork are not confirmed!!!")
         
+    # check if order on Hold
+    order_count_check = check_isHold(pi_number)
+    if order_count_check is None:
+         order_count_check=check_isHold_order_date_tracker(pi_number)
+    if order_count_check == 1:
+        raise HTTPException(status_code=404, detail=f"""{pi_number} is on Hold. Cannot Allocate""")
+        
 
     qty_data = [int(d.quantity) for d in data.insertData]
     qty = sum(qty_data)
@@ -697,7 +703,7 @@ async def epc_generation_func(data: epcGenerationList):
 
     LOG_DATA = [await convert_to_dict_logs(entry) for entry in data.insertData]
     LOG_DATA_JSON = json.dumps(LOG_DATA)
-    LOG_DETAILS = f'Generating EPCs For pi_number {pi_number} and Machine {machine} having input "{LOG_DATA_JSON}"'
+    LOG_DETAILS = f'Allocated For pi_number {pi_number} and Machine {machine} having input "{LOG_DATA_JSON}"'
     # print(LOG_DETAILS)
     await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
     
@@ -826,6 +832,26 @@ async def epc_generation_func(data: epcGenerationList_SBWalmart):
     brand_pi = pi_number.split('20')
     brand = brand_pi[0]
     # print(brand)
+
+        # check order is Deleted
+    order_count_check = check_isdeleted(pi_number) 
+    if order_count_check is None:
+         order_count_check=check_isdeleted_inorderdate(pi_number)
+    if order_count_check == 1:
+        raise HTTPException(status_code=404, detail=f"""{pi_number} is Deleted. Cannot Allocate""")
+
+    # check if order is confirmed
+    order_count_check = check_order_confirmed(brand, pi_number)
+    if order_count_check == 0:
+        raise HTTPException(status_code=404, detail="PI and Artwork are not confirmed!!!")
+        
+    # check if order on Hold
+    order_count_check = check_isHold(pi_number)
+    if order_count_check is None:
+         order_count_check=check_isHold_order_date_tracker(pi_number)
+    if order_count_check == 1:
+        raise HTTPException(status_code=404, detail=f"""{pi_number} is on Hold. Cannot Allocate""")
+
     qty_data = [int(d.quantity) for d in data.insertData]
     qty = sum(qty_data)
     # print('Quantity: ', qty)

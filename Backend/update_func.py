@@ -136,6 +136,7 @@ def get_distinct_ean(pi_number, machine):
         conn = psycopg2.connect(**params)
         cur = conn.cursor()
         sql = f"""SELECT DISTINCT ean_number FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print')"""
+        print(sql)
         cur.execute(sql)
         row = cur.fetchall()
         res = [str(int(i[0])) for i in row]
