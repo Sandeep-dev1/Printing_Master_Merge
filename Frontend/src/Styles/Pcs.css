@@ -311,17 +311,22 @@
 
                   &:hover {
                       color: black;
-                      background-color: #007bff;
+                      background-color: #a5cffc;
                   }
               }
 
               .selected {
-                  background-color: #007bff;
+                  background-color: #abd2f9;
                   color: black;
               }
 
               .to-print {
-                  background-color: #f8b6b4;
+                  background-color: #f9d4d3;
+                  color: black;
+              }
+
+              .epcstatus {
+                  background-color: rgb(244, 234, 218);
                   color: black;
               }
           }
@@ -363,6 +368,7 @@
                   }
 
               }
+
               .Pcs_Container_Grid_PI_details_fileType_is_split {
 
                   select,
@@ -376,21 +382,52 @@
 
               }
 
+              .Pcs_Container_Grid_PI_details_fileType_is_logbit_killpwd {
+                  display: flex;
+                  flex-direction: row;
+                  align-items: center;
+                  gap: 2px;
+                  margin-top: 4px;
+
+                  label {
+                      color: #333;
+                      font-weight: bold;
+                  }
+
+                  input {
+                      width: 6vw;
+                      padding: 3px;
+                      margin-bottom: 4px;
+                      border: 1px solid #ddd;
+                      border-radius: 4px;
+                      background-color: #fff;
+                  }
+              }
+
+
               .Pcs_Container_Grid_PI_details_GeneratedButton {
                   margin-top: 20px;
 
                   button {
-                      width: 20vw;
-                      height: 10vh;
-                      border-radius: 20px;
-                      border: 2px solid #ddd;
+                      width: 15vw;
+                      height: 8vh;
+                      border-radius: 30px;
+                      /* border: 1px solid black; */
+                      border: none;
                       font-weight: bold;
                       cursor: pointer;
                       transition: background-color 0.3s ease;
-                      background-color: #ED7117;
+                      background-color: #ff7c1e;
                       color: #fff;
 
                   }
+              }
+
+              .Pcs_Container_Grid_PI_details_GeneratedButton:hover {
+                  background-color: #ffc57e;
+                  border-radius: 30px;
+                  transform: scale(1.03);
+                  transition: background-color 0.6s ease-in;
               }
 
           }
@@ -439,104 +476,121 @@
               }
           }
       }
+
       .fg-prompt {
-        position: fixed;
-        top: 10%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 80vw;
-        max-width: 800px;
-        background-color: #fff;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        padding: 20px;
-        z-index: 1000;
-        max-height: 80vh;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
+          position: fixed;
+          top: 10%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 90vw;
+          max-width: 70vw;
+          background-color: #fff;
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          padding: 20px;
+          z-index: 1000;
+          max-height: 80vh;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
       }
-      
+
       .fg-prompt-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 20px;
       }
-      
+
       .fg-prompt-header h2 {
-        margin: 0;
-        font-size: 1.5rem;
-        color: #333;
+          margin: 0;
+          font-size: 1.5rem;
+          color: #333;
       }
-      
+
       .close-button-fg {
-        /* padding: 0px 2px 0px 2px; */
-        border: 1px solid black;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 1.3rem;
-        color: red;
+          /* padding: 0px 2px 0px 2px; */
+          border: none;
+          border-radius: 15px;
+          cursor: pointer;
+          font-size: 1.3rem;
+          color: red;
       }
-      
+
       .close-button-fg:hover {
-        color: #0056b3;
-    
+          color: #0056b3;
+
       }
-      
+
       /* Table container (scrollable body) */
       .fg-table-wrapper {
-        flex: 1;
-        overflow-y: auto;
-        margin-bottom: 20px;
-        border: 1px solid #eee;
-        border-radius: 6px;
+          flex: 1;
+          overflow-y: auto;
+          margin-bottom: 20px;
+          border: 1px solid #eee;
+          border-radius: 6px;
       }
-      
+
       /* Table styling */
       .fg-table {
-        width: 100%;
-        border-collapse: collapse;
+          width: 100%;
+          border-collapse: collapse;
       }
-      
+
       .fg-table th,
       .fg-table td {
-        padding: 10px;
-        border: 1px solid #ddd;
-        text-align: center;
-        font-size: 0.95rem;
-        color: black;
+          padding: 10px;
+          border: 1px solid #ddd;
+          text-align: center;
+          font-size: 0.95rem;
+          color: black;
       }
-      
+
       .fg-table th {
-        background-color: #f2f2f2;
-        font-weight: 600;
+          background-color: #f2f2f2;
+          font-weight: 600;
       }
-      
+
       /* FG input field inside table */
       .fg-code-input {
-        width: 60px;
-        padding: 5px;
-        text-align: center;
-        font-size: 1rem;
-        border: 1px solid #ccc;
-        border-radius: 4px;
+          width: 60px;
+          padding: 5px;
+          text-align: center;
+          font-size: 1rem;
+          border: 1px solid #ccc;
+          border-radius: 4px;
       }
-      
+
+      .add-row-btn {
+          width: 70px;
+          padding: 5px;
+          text-align: center;
+          font-size: 1rem;
+          border: 1px solid white;
+          border-radius: 10px;
+          color: black;
+          background-color: #c8f6c8;
+
+      }
+
+      .add-row-btn:hover {
+          background-color: #e5fbe5;
+          color: black;
+      }
+
       /* Submit button at bottom */
       .submit-fg-button {
-        align-self: center;
-        padding: 10px 25px;
-        background-color: #007bff;
-        color: white;
-        font-size: 1rem;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
+          align-self: center;
+          padding: 10px 25px;
+          background-color: #007bff;
+          color: white;
+          font-size: 1rem;
+          border: none;
+          border-radius: 5px;
+          cursor: pointer;
       }
-      
+
       .submit-fg-button:hover {
-        background-color: #0056b3;
+          background-color: #0056b3;
       }
-      

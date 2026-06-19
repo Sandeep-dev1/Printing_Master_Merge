@@ -78,10 +78,17 @@ const Home = () => {
   const [ShowBatch, setShowBatch] = useState(false);
   const [showLoaderforpigrid, setshowLoaderforpigrid] = useState(false);
   const [TataUpdate, setTataUpdate] = useState(false);
+  const [CheckBatchQty, setCheckBatchQty] = useState(false);
+  const [BatchQty, setBatchQty] = useState(false);
   const [selectedData, setSelectedData] = useState(null);
   const [percentageDiff, setpercentageDiff] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
   const [searchQuery, setSearchQuery] = useState("");
+  const [ShowFgPage, setShowFgPage] = useState(false);
+  const [InlayCode, setInlayCode] = useState('');
+  const [rows, setRows] = useState([]);
+
+
   const [fgCodes, setFgCodes] = useState({});
   const navigate = useNavigate();
   const timerRef = useRef(null);
@@ -204,7 +211,7 @@ const Home = () => {
 
   useEffect(() => {
     if (MachineNO) {
-      if (["PL", "SIM", "CLS"].some((keyword) => MachineNO.includes(keyword))) {
+      if (["PL", "SIM", "CLS", "RIM"].some((keyword) => MachineNO.includes(keyword))) {
         navigate("/Pcs");
       } else if (MachineNO.startsWith("NOVEX")) {
         navigate("/Novex");
@@ -313,48 +320,30 @@ const Home = () => {
     }
   }, [selectedItem, piDetails, getPiNumber]);
 
-
-  const handleCopyFGCode = (sourceIndex) => {
-    const valueToCopy = fgCodes[sourceIndex];
-    if (!valueToCopy || valueToCopy.length < 2 || valueToCopy.length > 3) {
-      Swal.fire("Invalid FG Code", "Enter a valid 2 or 3-digit number before copying.", "warning");
-      return;
-    }
-
-    setFgCodes((prev) => {
-      const updated = { ...prev };
-      selectedRows.forEach((i) => {
-        updated[i] = valueToCopy; // Copy to all selected
+  useEffect(() => {
+    if (ShowFgPage) {
+      // Initialize rows from selectedRows
+      const initialRows = Array.from(selectedRows).map((originalIndex) => {
+        const detail = piDetails[originalIndex] || {};
+        return {
+          originalIndex,
+          ean_number: detail.article_number || "",
+          purchorder: detail.purchorder || detail.po_number || detail.category2 || "",
+          po_tot_qty: Number(detail.quantity) || 0,
+          fg_code: "",
+          start_qty: 1,
+          end_qty: Number(detail.quantity) || 0,
+        };
       });
-      return updated;
-    });
-  };
-
-
-
+      setRows(initialRows);
+    }
+  }, [ShowFgPage, selectedRows, piDetails]);
 
   const handleAllocate = async () => {
-    // 🔍 Find all invalid FG code rows
-    const invalidFGRows = Array.from(selectedRows).filter(
-      (index) => !fgCodes[index] || fgCodes[index].length < 2 || fgCodes[index].length > 3
-    );
-
-    if (invalidFGRows.length > 0) {
-      const rowDetails = invalidFGRows.map((index) => {
-        const detail = piDetails[index];
-        console.log('detail', detail)
-        return `Row ${index + 1} (Article: ${detail.article_number || "N/A"})`;
-      });
-
-      Swal.fire(
-        "Invalid FG Codes",
-        `\n\n${rowDetails.join("\n")}`,
-        "warning"
-      );
-      return;
-    }
     if (selectedItem.startsWith('WEL') || selectedItem.startsWith('TRI') || selectedItem.startsWith('HP') || selectedItem.startsWith('NV')) {
       setShowBatch(true)
+      // setCheckBatchQty(true)
+      Cookies.set("CheckBatchQty", "true");
     }
     else if (selectedItem.startsWith('TT')) {
       const { value: isConfirmBatch } = await Swal.fire({
@@ -371,6 +360,8 @@ const Home = () => {
       if (isConfirmBatch) {
         setShowBatch(true);
         setTataUpdate(true)
+        // setCheckBatchQty(true)
+        Cookies.set("CheckBatchQty", "true");
         return;
       }
       else {
@@ -383,7 +374,8 @@ const Home = () => {
     }
   }
 
-  const handleDefaultAllocation = async () => {
+  const handleDefaultAllocation = async (offlineConfirmed) => {
+    const isOfflineConfirmed = offlineConfirmed === true;
     if (selectedRows.size === 0) {
       Swal.fire(
         "Error",
@@ -405,7 +397,7 @@ const Home = () => {
       let FileOutputType = "";
       if (MachineNO.includes("PL")) {
         FileOutputType = "xml";
-      } else if (MachineNO.includes("SIM") || MachineNO.includes("CLS")) {
+      } else if (MachineNO.includes("SIM") || MachineNO.includes("CLS") || MachineNO.includes("RIM")) {
         FileOutputType = "excel";
       } else {
         FileOutputType = "";
@@ -413,7 +405,6 @@ const Home = () => {
       console.log('allocate data ', detail.purchorder, detail.category2, detail.po_number)
       return {
         pi_number: selectedItem || "",
-        fg_code: fgCodes[index] || "",
         ean_number: detail.article_number || "",
         purch_order: detail.purchorder || detail.category2 || detail.po_number || "",
         // purch_order:passaspurchorder || "",
@@ -425,7 +416,7 @@ const Home = () => {
       };
     });
 
-    const requestData = { insertData: selectedData };
+    const requestData = { insertData: selectedData, offline_confirmed: isOfflineConfirmed };
     console.log("requestData EPC", requestData);
 
     try {
@@ -465,8 +456,27 @@ const Home = () => {
         toast.error("EPC Has Not Been Updated!");
       }
     } catch (error) {
+      const detail = error.response?.data?.detail;
+      if (detail && detail.includes("OFFLINE_WARNING")) {
+        setShowLoader(false);
+        const result = await Swal.fire({
+          title: 'Offline Warning',
+          text: 'Unable to check in Portal , You are now offline.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'OK',
+          cancelButtonText: 'Cancel'
+        });
+        if (result.isConfirmed) {
+          await handleDefaultAllocation(true);
+        }
+        return;
+      } else if (detail) {
+        toast.error(detail);
+      } else {
+        toast.error("An error occurred during allocation.");
+      }
       console.error("Error generating EPC:", error);
-      toast.error(error.response.data.detail);
     } finally {
       setShowLoader(false);
       setRefetchData(true);
@@ -474,10 +484,215 @@ const Home = () => {
     }
   };
 
-  const handleUpdate = async () => {
-    setFgCodes('')
+
+  //  Add new FG row for same EAN/PO
+  const handleAddRow = (rowIndex) => {
+    const currentRow = rows[rowIndex];
+    const { end_qty, po_tot_qty, ean_number, purchorder } = currentRow;
+
+    const batchQty = Number(BatchQty || 0);
+
+    // find all rows for same ean+po
+    const sameGroup = rows.filter(
+      (r) => r.ean_number === ean_number && r.purchorder === purchorder
+    );
+
+    const totalUsed = sameGroup.reduce(
+      (sum, r) => sum + (Number(r.end_qty) - Number(r.start_qty) + 1),
+      0
+    );
+
+    const effectiveLimit = batchQty > 0 ? batchQty : Number(po_tot_qty);
+
+    if (totalUsed >= effectiveLimit) {
+      Swal.fire(
+        "Limit Reached",
+        `Total quantity ${effectiveLimit} already allocated.`,
+        "warning"
+      );
+      return;
+    }
+
+    const newStart = totalUsed + 1;
+    const newEnd = effectiveLimit;
+
+    if (newEnd > effectiveLimit) {
+      Swal.fire(
+        "Invalid End Qty",
+        `End Qty (${newEnd}) cannot exceed limit (${effectiveLimit}).`,
+        "warning"
+      );
+      return;
+    }
+
+    const newRow = {
+      ...currentRow,
+      fg_code: "",
+      start_qty: newStart,
+      end_qty: newEnd,
+    };
+
+    setRows((prev) => {
+      const updated = [...prev];
+      updated.splice(rowIndex + 1, 0, newRow);
+      return updated;
+    });
+  };
+  // Copy FG Code to ALL rows
+  const handleCopyFGCode = (rowIndex) => {
+    const valueToCopy = rows[rowIndex].fg_code.trim();
+    if (!valueToCopy || valueToCopy.length < 2 || valueToCopy.length > 3) {
+      Swal.fire("Invalid FG Code", "Enter a valid 2 or 3-digit FG Code.", "warning");
+      return;
+    }
+
+    setRows((prev) =>
+      prev.map((r) => {
+        const start = Number(r.start_qty);
+        const end = Number(r.end_qty);
+        const totalQty = Number(r.po_tot_qty);
+
+
+        let productionQty = 0;
+        if (!isNaN(start) && !isNaN(end) && end >= start) {
+          productionQty = end - start + 1;
+        }
+
+        // Validate end_qty not exceeding total
+        if (end > totalQty) {
+          Swal.fire(
+            "Invalid End Qty",
+            `End Qty (${end}) cannot exceed Total Qty (${totalQty})`,
+            "warning"
+          );
+          return { ...r, fg_code: valueToCopy, end_qty: totalQty, production_qty: totalQty - start + 1 };
+        }
+
+        return { ...r, fg_code: valueToCopy, production_qty: productionQty };
+      })
+    );
+
+    // Swal.fire("Copied!", "FG Code copied and Production Qty recalculated.", "success");
+  };
+
+  const handleChange = (index, field, value) => {
+    setRows((prev) =>
+      prev.map((r, i) => {
+        if (i !== index) return r;
+
+        let updated = { ...r, [field]: value };
+
+        const start = Number(updated.start_qty);
+        const end = Number(updated.end_qty);
+        const totalQty = Number(updated.po_tot_qty);
+        const batchQty = Number(BatchQty || 0);
+
+
+        if (batchQty && field === "end_qty" && end > batchQty) {
+          Swal.fire(
+            "Invalid End Qty",
+            `End Qty (${end}) cannot exceed Batch Qty (${batchQty})`,
+            "warning"
+          );
+          updated.end_qty = batchQty;
+        }
+
+        // 🔹 2. Validate end_qty not exceeding Total Qty (if no batch)
+        else if (!batchQty && field === "end_qty" && end > totalQty) {
+          Swal.fire(
+            "Invalid End Qty",
+            `End Qty (${end}) cannot exceed Total Qty (${totalQty})`,
+            "warning"
+          );
+          updated.end_qty = totalQty;
+        }
+
+        // 🔹 Calculate production_qty dynamically
+        const startVal = Number(updated.start_qty);
+        const endVal = Number(updated.end_qty);
+        if (!isNaN(startVal) && !isNaN(endVal) && endVal >= startVal) {
+          updated.production_qty = endVal - startVal + 1;
+        } else {
+          updated.production_qty = 0;
+        }
+
+        return updated;
+      })
+    );
+  };
+
+
+
+  const handleclosefg = async () => {
+    setShowFgPage(false)
+    setIsAllocateDisabled(true)
+  }
+
+
+  const handleFgCodeSubmit = async () => {
+    // Validation
+    for (let r of rows) {
+      if (!r.fg_code || r.fg_code.length < 2 || r.fg_code.length > 3) {
+        Swal.fire("Invalid FG Code", `FG Code missing or invalid for EAN ${r.ean_number}`, "warning");
+        return;
+      }
+      if (Number(r.start_qty) < 1 || Number(r.end_qty) < Number(r.start_qty)) {
+        Swal.fire("Invalid Range", `Check Start/End Qty for FG ${r.fg_code}`, "warning");
+        return;
+      }
+    }
+
+    // Group validation per EAN/PO
+    const grouped = {};
+    rows.forEach((r) => {
+      const key = `${r.ean_number}_${r.purchorder}`;
+      grouped[key] = grouped[key] || { po_tot_qty: r.po_tot_qty, used: 0 };
+      grouped[key].used += Number(r.end_qty) - Number(r.start_qty) + 1;
+    });
+
+    for (const [key, g] of Object.entries(grouped)) {
+      if (g.used > g.po_tot_qty) {
+        Swal.fire("Quantity Exceeded", `${key} exceeds total PO quantity.`, "error");
+        return;
+      }
+    }
+
+    // Prepare backend payload
+    const match = selectedItem.match(/(?<!\d)\d{5,}(?!\d)/);
+    const order_id = match ? match[0] : "";
+
+    const payload = rows.map((r) => ({
+      pi_number: selectedItem,
+      order_id: order_id,
+      ean_number: r.ean_number,
+      purchorder: r.purchorder || '',
+      fg_code: `${InlayCode || ''}${r.fg_code}`,
+      start_qty: Number(r.start_qty),
+      end_qty: Number(r.end_qty),
+      production_qty: Number(r.end_qty) - Number(r.start_qty) + 1,
+      po_tot_qty: r.po_tot_qty,
+      machine: MachineNO,
+      operator: `${UserFirstName} ${userLastName}` || '',
+    }));
+
     try {
-      console.log("Enter in handle update function");
+      console.log("fg_code_payload", payload)
+      const response = await axios.post(`${Server}/api/Printing_API/insert_fgcode`, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      console.log(response.data)
+      if (response.data.status == 'success') {
+
+        toast.success("FG Codes added successfully!");
+        handleclosefg();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error submitting data");
+    } finally {
+      Cookies.remove("CheckBatchQty");
+    }
+    try {
+      // console.log("Enter in handle update function");
       const eanNumbers = Array.from(selectedRows).map((index) => {
         const detail = piDetails[index];
         return detail.article_number;
@@ -554,18 +769,18 @@ const Home = () => {
       const { diff, order_qty, prod_qty } = response.data.res_check;
 
       if (diff > 0) {
-        const { value: isConfirm } = await Swal.fire({
-          title: 'Do you really want to Update?',
-          text: `Differences ${diff} Qty that have not been updated. Order Qty- ${order_qty} And production Qty- ${prod_qty}`,
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Force Update',
-          cancelButtonText: 'Cancel Update',
-          reverseButtons: true,
-        });
+        // const { value: isConfirm } = await Swal.fire({
+        //   title: 'Do you really want to Update?',
+        //   text: `Differences ${diff} Qty that have not been updated. Order Qty- ${order_qty} And production Qty- ${prod_qty}`,
+        //   icon: 'warning',
+        //   showCancelButton: true,
+        //   confirmButtonText: 'Force Update',
+        //   cancelButtonText: 'Cancel Update',
+        //   reverseButtons: true,
+        // });
 
-        console.log("isConfirm", isConfirm);
-        if (!isConfirm) return;
+        // console.log("isConfirm", isConfirm);
+        // if (!isConfirm) return;
 
         const percentageDiff = ((order_qty - prod_qty) / order_qty) * 100;
         setpercentageDiff(percentageDiff);
@@ -584,6 +799,250 @@ const Home = () => {
     } catch (error) {
       toast.error(error.response.data.detail);
     }
+  }
+
+  const handleUpdate = async () => {
+
+    try {
+      // 1. Prepare Data for Checking Differences
+      const eanNumbers = Array.from(selectedRows).map((index) => {
+        const detail = piDetails[index];
+        return detail.article_number;
+      });
+
+      const Purchorder = Array.from(selectedRows).map((index) => {
+        const detail = piDetails[index];
+        return detail.purchorder;
+      });
+
+      const category2 = Array.from(selectedRows).map((index) => {
+        const detail = piDetails[index];
+        return detail.category2;
+      });
+
+      const ponumber = Array.from(selectedRows).map((index) => {
+        const detail = piDetails[index];
+        return detail.po_number;
+      });
+
+      let passaspurchorder = [];
+      if (Array.isArray(Purchorder) && Purchorder.length > 0 && Purchorder.every(item => item !== undefined)) {
+        passaspurchorder = Purchorder;
+      } else if (Array.isArray(category2) && category2.length > 0 && category2.every(item => item !== undefined)) {
+        passaspurchorder = category2;
+      } else if (Array.isArray(ponumber) && ponumber.length > 0 && ponumber.every(item => item !== undefined)) {
+        passaspurchorder = ponumber;
+      } else {
+        passaspurchorder = [""];
+      }
+
+      const selectedData = {
+        pi_number: selectedItem || "",
+        ean_number: eanNumbers,
+        purch_order: passaspurchorder,
+        machine: MachineNO || "",
+        force_update: 'NO',
+      };
+
+      // Determine correct endpoint
+      let apiEndpoint = `${Server}/api/Printing_API/update_fetch_data`;
+      if (selectedItem.startsWith('WEL') || selectedItem.startsWith('TRI') || selectedItem.startsWith('HP') || (TataUpdate && selectedItem.startsWith('TT'))) {
+        apiEndpoint = `${Server}/api/Printing_API/Walmart_sb/update_fetch_data`;
+      }
+
+      const response = await axios.post(apiEndpoint, selectedData, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      const { diff, order_qty, prod_qty } = response.data.res_check || {};
+
+      if (diff > 0) {
+        const { value: isConfirm } = await Swal.fire({
+          title: 'Differences Found',
+          text: `Differences: ${diff} Qty. (Order: ${order_qty}, Production: ${prod_qty}). Do you want to proceed to FG Code Entry?`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Proceed',
+          cancelButtonText: 'No, Cancel',
+          reverseButtons: true,
+        });
+
+        if (!isConfirm) return;
+      }
+
+    } catch (error) {
+      console.error("Error checking differences in handleUpdate:", error);
+      // If verification fails, maybe ask user if they want to proceed despite error?
+      const { value: isConfirmError } = await Swal.fire({
+        title: 'Verification Failed',
+        text: `Could not verify quantity differences. Proceed to FG Code Entry anyway?`,
+        icon: 'error',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Proceed',
+        cancelButtonText: 'No',
+      });
+      if (!isConfirmError) return;
+    }
+
+    setShowFgPage(true);
+
+    try {
+      const fgCodeResponse = await axios.get(`${Server}/app/printing_api/Get_fg_code?pi_number=${selectedItem}`);
+
+      const baseFGCode = fgCodeResponse.data.fg_code || "";
+
+      //  Auto-fill all rows with base FG Code
+      setInlayCode(baseFGCode)
+
+    } catch (error) {
+      console.error("Error fetching FG Code:", error);
+      Swal.fire("Error", "Failed to fetch FG Code from server.", "error");
+    }
+    const isBatchMode = Cookies.get("CheckBatchQty") === "true";
+    if (isBatchMode) {
+      try {
+        console.log('CheckBatchQty', isBatchMode)
+        const res = await axios.get(
+          `${Server}/app/printing_api/get_batch_qty?pi_number=${selectedItem}&machine=${MachineNO}`
+        )
+        const batchQty = Number(res.data.batch_qty || 0);
+        console.log("batch_qty", batchQty);
+        setBatchQty(batchQty);
+
+        //  Auto-fill end_qty and production_qty for all rows
+        setRows((prevRows) =>
+          prevRows.map((r) => {
+            const startQty = Number(r.start_qty || 0);
+            const endQty = batchQty ? batchQty : Number(r.end_qty || 0);
+            const productionQty =
+              startQty && endQty ? endQty - startQty + 1 : "";
+
+            return {
+              ...r,
+              end_qty: endQty.toString(),
+              production_qty: productionQty.toString(),
+            };
+          })
+        );
+      } catch (error) {
+        console.error("Error fetching batch Quantity :", error);
+        toast.error(error.response.data.detail);
+      }
+    }
+
+
+
+
+
+    // setFgCodes('')
+    // try {
+    //   // console.log("Enter in handle update function");
+    //   const eanNumbers = Array.from(selectedRows).map((index) => {
+    //     const detail = piDetails[index];
+    //     return detail.article_number;
+    //   });
+
+    //   const Purchorder = Array.from(selectedRows).map((index) => {
+    //     const detail = piDetails[index];
+    //     return detail.purchorder;
+    //   });
+
+    //   const category2 = Array.from(selectedRows).map((index) => {
+    //     const detail = piDetails[index];
+    //     return detail.category2;
+    //   });
+
+    //   const ponumber = Array.from(selectedRows).map((index) => {
+    //     const detail = piDetails[index];
+    //     return detail.po_number;
+    //   });
+
+    //   // console.log('update data in purchorder', Purchorder, category2, ponumber)
+
+    //   let passaspurchorder = [];
+    //   // Check for non-empty arrays that don't contain undefined
+    //   if (Array.isArray(Purchorder) && Purchorder.length > 0 && Purchorder.every(item => item !== undefined)) {
+    //     passaspurchorder = Purchorder;
+    //   } else if (Array.isArray(category2) && category2.length > 0 && category2.every(item => item !== undefined)) {
+    //     passaspurchorder = category2;
+    //   } else if (Array.isArray(ponumber) && ponumber.length > 0 && ponumber.every(item => item !== undefined)) {
+    //     passaspurchorder = ponumber;
+    //   } else {
+    //     passaspurchorder = [""];
+    //   }
+
+
+    //   // detail.purchorder || detail.category2 || detail.po_number || ""
+
+    //   console.log('passaspurchorder', passaspurchorder)
+
+    //   const selectedData = {
+    //     pi_number: selectedItem || "",
+    //     ean_number: eanNumbers,
+    //     purch_order: passaspurchorder,
+    //     machine: MachineNO || "",
+    //     force_update: 'NO',
+    //   };
+
+
+    //   console.log("selectedData:", selectedData);
+
+    //   const getApiEndpoint = (selectedItem) => {
+    //     // console.log("apiendpoit hit");
+    //     // console.log('selectedItem', selectedItem);
+    //     if (selectedItem.startsWith('WEL') || selectedItem.startsWith('TRI') || selectedItem.startsWith('HP') || (TataUpdate && selectedItem.startsWith('TT'))) {
+    //       setTataUpdate(false)
+    //       return `${Server}/api/Printing_API/Walmart_sb/update_fetch_data`;
+
+    //     }
+    //     return `${Server}/api/Printing_API/update_fetch_data`;
+    //   };
+
+    //   console.log("Selected Data:", selectedData);
+    //   setSelectedData(selectedData);
+
+    //   const apiEndpoint = getApiEndpoint(selectedItem);
+    //   const response = await axios.post(apiEndpoint, selectedData, {
+    //     headers: { "Content-Type": "application/json" },
+    //   });
+
+    //   console.log("ResponseGetData", response);
+    //   setSummaryData(response.data.data);
+    //   console.log('response.data.res_check', response.data.res_check);
+
+    //   const { diff, order_qty, prod_qty } = response.data.res_check;
+
+    //   if (diff > 0) {
+    //     const { value: isConfirm } = await Swal.fire({
+    //       title: 'Do you really want to Update?',
+    //       text: `Differences ${diff} Qty that have not been updated. Order Qty- ${order_qty} And production Qty- ${prod_qty}`,
+    //       icon: 'warning',
+    //       showCancelButton: true,
+    //       confirmButtonText: 'Force Update',
+    //       cancelButtonText: 'Cancel Update',
+    //       reverseButtons: true,
+    //     });
+
+    //     console.log("isConfirm", isConfirm);
+    //     if (!isConfirm) return;
+
+    //     const percentageDiff = ((order_qty - prod_qty) / order_qty) * 100;
+    //     setpercentageDiff(percentageDiff);
+    //     console.log("percentageDiff", percentageDiff);
+
+    //     if (percentageDiff <= 9) {
+    //       await executeForceUpdate(selectedData, true);
+    //     } else {
+    //       setShowPasswordPrompt(true);
+    //     }
+    //   } else {
+    //     setRefetchData(true);
+    //     setIsAllocateDisabled(false);
+    //     await fetchPIDetails(selectedItem);
+    //   }
+    // } catch (error) {
+    //   toast.error(error.response.data.detail);
+    // }
   };
 
   const executeForceUpdate = async (selectedData, isForced) => {
@@ -596,41 +1055,42 @@ const Home = () => {
       console.log("Force Update Data:", forceUpdateData);
 
       const getApiEndpoint = (selectedItem) => {
-        console.log("apiendpoit hit");
         console.log('selectedItem', selectedItem);
+
         if (selectedItem.startsWith('WEL') || selectedItem.startsWith('TRI') || selectedItem.startsWith('HP') || selectedItem.startsWith('NV') || selectedItem.startsWith('TT')) {
           return `${Server}/api/Printing_API/Walmart_sb/update_fetch_data`;
         }
         return `${Server}/api/Printing_API/update_fetch_data`;
       };
-
+      const match = selectedItem.match(/(?<!\d)\d{5,}(?!\d)/);
+      const order_id = match ? match[0] : "";
+      console.log('order_id', order_id)
       const apiEndpoint = await getApiEndpoint(selectedItem);
       const forceUpdateResponse = await axios.post(apiEndpoint, forceUpdateData, {
         headers: { 'Content-Type': 'application/json' },
       });
 
       console.log("ResponseGetData after force update", forceUpdateResponse.data.data);
+      await logInsert(forceUpdateData, forceUpdateResponse.data.res_check.diff, percentageDiff, order_id);
       setSummaryData(forceUpdateResponse.data.data);
       setRefetchData(true);
       await fetchPIDetails(selectedItem);
-
-      await logInsert(forceUpdateData, forceUpdateResponse.data.res_check.diff, percentageDiff);
     } catch (error) {
       // console.error("Error during force update:", error);
       toast.error(error.response.data.detail);
     }
   };
 
-  const logInsert = async (forceUpdateData, diff, percentageDiff) => {
+  const logInsert = async (forceUpdateData, diff, percentageDiff, order_id) => {
     try {
       const LogInsertResponse = await axios.post(
-        `${LogInsert}/api/log_insert/?software=PrintingMaster&type=Force Updated&details=${UserFirstName} has Force Updated ${JSON.stringify(forceUpdateData)} Differences ${diff} Qty.`,
+        `${Server}/api/Printing_api/logs?software=PrintingMaster&type=Force Updated&details=${UserFirstName} has Force Updated ${JSON.stringify(forceUpdateData)} Differences ${diff} Qty&order_id=${order_id}`,
         { headers: { 'Content-Type': 'application/json' } }
       );
       console.log('LogInsertResponse', LogInsertResponse.data.message);
       //
     } catch (error) {
-      // console.error("API for Log Insert call error:", error);
+      console.error("API for Log Insert call error:", error);
       toast.error(error.response.data.detail);
     }
   };
@@ -663,7 +1123,8 @@ const Home = () => {
   };
 
 
-  const handleBatchSubmit = async () => {
+  const handleBatchSubmit = async (offlineConfirmed) => {
+    const isOfflineConfirmed = offlineConfirmed === true;
 
     if (batch_no && Number(batch_no) > 5000) {
       toast.warn("Please Enter Less than 5000", {
@@ -698,7 +1159,7 @@ const Home = () => {
       let FileOutputType = "";
       if (MachineNO.includes("PL")) {
         FileOutputType = "xml";
-      } else if (MachineNO.includes("SIM") || MachineNO.includes("CLS")) {
+      } else if (MachineNO.includes("SIM") || MachineNO.includes("CLS") || MachineNO.includes("RIM")) {
         FileOutputType = "excel";
       } else {
         FileOutputType = "";
@@ -706,7 +1167,6 @@ const Home = () => {
 
       return {
         pi_number: selectedItem || "",
-        fg_code: fgCodes[index] || "",
         ean_number: detail.article_number || "",
         purch_order: detail.purchorder || detail.category2 || detail.po_number || "",
         quantity: detail.quantity || "",
@@ -718,7 +1178,7 @@ const Home = () => {
       };
     });
 
-    const requestData = { insertData: selectedData };
+    const requestData = { insertData: selectedData, offline_confirmed: isOfflineConfirmed };
     console.log("requestData EPC", requestData);
 
     try {
@@ -757,9 +1217,27 @@ const Home = () => {
         toast.error("EPC Has Not Been Updated!");
       }
     } catch (error) {
+      const detail = error.response?.data?.detail;
+      if (detail && detail.includes("OFFLINE_WARNING")) {
+        setShowLoader(false);
+        const result = await Swal.fire({
+          title: 'Offline Warning',
+          text: 'Unable to check in Portal , You are now offline.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'OK',
+          cancelButtonText: 'Cancel'
+        });
+        if (result.isConfirmed) {
+          await handleBatchSubmit(true);
+        }
+        return;
+      } else if (detail) {
+        toast.error(detail);
+      } else {
+        toast.error("An error occurred during allocation.");
+      }
       console.error("Error generating EPC:", error);
-      // Swal.fire("Error", "Failed to generate EPC.", "error");
-      toast.error(error.response.data.detail);
     } finally {
       setShowLoader(false);
       setRefetchData(true);
@@ -805,7 +1283,7 @@ const Home = () => {
         const firstSelectedIndex = Array.from(selectedRows)[0];
         const firstSelectedArticle = piDetails[firstSelectedIndex]?.article_number || "";
         toast.warn(`You have already selected, Article Number ${firstSelectedArticle}`);
-        return; 
+        return;
       }
     }
 
@@ -849,7 +1327,7 @@ const Home = () => {
         <div className="Loader_Overlay">
           <div className="CreateLoader">
             <span className="loader"></span>
-            <h6>Please Wait, EPC Generated...</h6>
+            <h6>Please Wait, Allocating...</h6>
           </div>
         </div>
       )}
@@ -868,6 +1346,103 @@ const Home = () => {
             placeholder="Password"
           />
           <button onClick={handlePasswordSubmit}>Submit</button>
+        </div>
+      )}
+      {ShowFgPage && (
+        <div className="fg-prompt">
+          <div className="fg-prompt-header">
+            <h2>Enter FG Codes</h2>
+            <button className="close-button-fg" onClick={handleclosefg}>
+              <MdClose />
+            </button>
+          </div>
+
+          <div className="fg-table-wrapper">
+            <table className="fg-table">
+              <thead>
+                <tr>
+                  <th>Sr No</th>
+                  <th>EAN Number</th>
+                  <th>Purchase Order</th>
+                  <th>Total Qty</th>
+                  <th>Start Qty</th>
+                  <th>End Qty</th>
+                  <th>Inlay code</th>
+                  <th>FG Code</th>
+                  <th>Pro.Qty</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, i) => (
+
+                  <tr key={i}>
+                    <td>{i + 1}</td>
+                    <td>{row.ean_number}</td>
+                    <td>{row.purchorder}</td>
+                    <td>{row.po_tot_qty}</td>
+                    <td>
+                      <input
+                        type="number"
+                        value={row.start_qty}
+                        onChange={(e) => handleChange(i, "start_qty", e.target.value)}
+                        className="fg-code-input"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={row.end_qty}
+                        onChange={(e) => handleChange(i, "end_qty", e.target.value)}
+                        className="fg-code-input"
+                      />
+                    </td>
+                    <td>{InlayCode || ""}</td>
+                    <td>
+                      <input
+                        type="text"
+                        maxLength={3}
+                        value={row.fg_code}
+                        onChange={(e) =>
+                          handleChange(i, "fg_code", e.target.value.replace(/[^0-9]/g, ""))
+                        }
+                        className="fg-code-input"
+                        placeholder="FG"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleCopyFGCode(i)}
+                        style={{
+                          background: "transparent",
+                          border: "none",
+                          cursor: "pointer",
+                        }}
+                        title="Copy FG Code"
+                      >
+                        <FaRegCopy size={15} />
+                      </button>
+                    </td>
+                    <td style={{ fontWeight: "600", color: "#007bff" }}>
+                      {row.production_qty || ""}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => handleAddRow(i)}
+                        className="add-row-btn"
+                      >
+                        + Add
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <button onClick={handleFgCodeSubmit} className="submit-fg-button">
+            Submit
+          </button>
         </div>
       )}
       {ShowBatch && (
@@ -917,6 +1492,13 @@ const Home = () => {
               <option value="SH">Sheridan</option>
               <option value="MN">Manaca</option>
               <option value="CL">Continuity Label</option>
+              <option value="RR">Rare Rabbit</option>
+              <option value="RL">Reliance Trends</option>
+              <option value="HT">Hartex</option>
+              <option value="ZL">Zeel</option>
+              <option value="BR">The Bear House</option>
+              <option value="TG">Tiny Girl</option>
+
             </select>
           </div>
           <div className="Container_Header_companyName">
@@ -980,13 +1562,15 @@ const Home = () => {
               const piNumber = piNumberObj.pi_number; // Get the pi_number from the object
               const isSelected = piNumber === selectedItem;
               const isToPrint = piNumberObj.status === "To-Print";
+              const epcstatus = piNumberObj.epcstatus == null
 
               return (
                 <li
                   key={index}
                   onClick={() => handleClick(piNumber)}
-                  className={`${isSelected ? "selected" : ""} ${isToPrint ? "to-print" : ""
-                    }`}
+                  className={`${isSelected ? "selected" : ""} ${isToPrint ? "to-print" : ""}
+                    ${epcstatus ? "epcstatus" : ""}
+                    `}
                   style={{
                     cursor:
                       toPrintPI && piNumber !== toPrintPI
@@ -1017,7 +1601,6 @@ const Home = () => {
                         } />
                       All
                     </th>
-                    <th>FG Code</th>
                     {Object.keys(piDetails[0]).map((key) => (
                       <th key={key} onClick={() => handleSort(key)} style={{ cursor: 'pointer' }}>
                         {(key.charAt(0).toUpperCase() + key.slice(1)).replace("_", " ")}
@@ -1049,37 +1632,10 @@ const Home = () => {
                             type="checkbox"
                             checked={selectedRows.has(originalIndex)}
                             onChange={() => handleCheckboxChange(originalIndex)}
-                            disabled={isToPrint || hasToPrintSelected} 
-                            />
-                        </td>
-                        <td style={{ display: "flex", alignItems: "center", gap: "2px" }}>
-                          <input
-                            type="text"
-                            maxLength={3}
-                            value={fgCodes[originalIndex] || ""}
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/[^0-9]/g, "");
-                              setFgCodes((prev) => ({ ...prev, [originalIndex]: value }));
-                            }}
-                            placeholder="FG"
-                            disabled={!selectedRows.has(originalIndex) || isToPrint}
-                            className="fg-code-input"
+                            disabled={isToPrint || hasToPrintSelected}
                           />
-
-                          <button
-                            type="button"
-                            onClick={() => handleCopyFGCode(originalIndex)}
-                            style={{
-                              background: "transparent",
-                              border: "none",
-                              cursor: "pointer",
-                              fontSize: "1rem",
-                            }}
-                            title="Copy to selected rows"
-                          >
-                            <FaRegCopy size={15} />
-                          </button>
                         </td>
+
                         {Object.keys(detailWithoutIndex).map((key) => (
                           <td key={key}>{detailWithoutIndex[key]}</td>
                         ))}

@@ -23,6 +23,9 @@ const Pcs = () => {
     const [selectedDate, setselectedDate] = useState("ALL");
     const [SelectedFIleType, setSelectedFIleType] = useState('');
     const [isSplitValue, setIsSplitValue] = useState('false');
+    const [KILLPWD, setKILLPWD] = useState('11111111');
+    const [LOCKBITS, setLOCKBITS] = useState('256');
+    const [accessPASS, setaccessPass] = useState('00000000');
     const [XmlFile, setXmlFile] = useState('')
     const [userName, setUserName] = useState('');
     const [UserFirstName, setUserFirstName] = useState('');
@@ -55,6 +58,8 @@ const Pcs = () => {
     const [percentageDiff, setpercentageDiff] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [customDate, setCustomDate] = useState('');
+    const [rows, setRows] = useState([]);
+    const [InlayCode, setInlayCode] = useState('');
 
     const navigate = useNavigate();
     const timerRef = useRef(null);
@@ -130,6 +135,7 @@ const Pcs = () => {
                 machine: MachineNO
             });
             const data = response.data;
+            console.log("Get PI details", data)
             if (Array.isArray(data)) {
                 setPiDetails(data);
 
@@ -155,7 +161,7 @@ const Pcs = () => {
             console.log("GetPI Details", data);
         } catch (error) {
             // console.error("Error fetching PI details:", error);
-            toast.error(error.response.data.detail);
+            toast.info(error.response.data.detail);
             setPiDetails([]);
             setSelectedRows(new Set());
             setIsAllocateDisabled(true);
@@ -198,7 +204,7 @@ const Pcs = () => {
 
     useEffect(() => {
         if (MachineNO) {
-            if (["PL", "SIM", "CLS"].some((keyword) => MachineNO.includes(keyword))) {
+            if (["PL", "SIM", "CLS", "RIM"].some((keyword) => MachineNO.includes(keyword))) {
                 navigate("/Pcs");
             } else if (MachineNO.startsWith("NOVEX")) {
                 navigate("/Novex");
@@ -334,23 +340,33 @@ const Pcs = () => {
     };
 
     const handleGenerated = async () => {
+
         setShowLoaderForFile(true);
         try {
             console.log('fileOutputType', SelectedFIleType, '| is_splitvalues', isSplitValue)
 
+            const payload = {
+                "pi_number": selectedItem,
+                "file_output_type": SelectedFIleType,
+                "machine": MachineNO,
+                "is_split": isSplitValue
+            };
+            console.log(payload)
+
+            if (selectedItem.startsWith('RL') || selectedItem.startsWith('BR') || selectedItem.startsWith('CC') || selectedItem.startsWith('TG')) {
+                payload.lockbit = LOCKBITS;
+                payload.killPwd = KILLPWD;
+                payload.accessPass = accessPASS;
+            }
+
+
             const response = await axios.post(`${FileGeneration}/api/Printing_API/file_generation`,
-                {
-                    "pi_number": selectedItem,
-                    "file_output_type": SelectedFIleType,
-                    "machine": MachineNO,
-                    "is_split": isSplitValue
-                },
+                payload,
                 {
                     headers: {
                         'Content-Type': 'application/json',
                     }
                 });
-
             if (response.statusText === "OK") {
                 const epcData = response.data;
                 console.log("file Generated", epcData);
@@ -364,7 +380,7 @@ const Pcs = () => {
                     title: 'Success',
                     text: 'File is Generated Successfully',
                     showConfirmButton: false,
-                    timer: 3000, // 3 seconds
+                    timer: 1000, // 3 seconds
                     background: '#f0f0f0',
                     customClass: {
                         title: 'swal2-title',
@@ -397,7 +413,7 @@ const Pcs = () => {
 
 
     useEffect(() => {
-        if (selectedItem.startsWith('WEL') || selectedItem.startsWith('NV') || selectedItem.startsWith('HP')) {
+        if (selectedItem.startsWith('NV') || selectedItem.startsWith('HP')) {
             if (selectedpiquantity > 50000) {
                 setIsSplitValue('true');
             }
@@ -407,62 +423,28 @@ const Pcs = () => {
         }
     }, [selectedpiquantity, selectedItem]);
 
-
-    const handleAllocate = async () => {
-        setShowFgPage(true)
-        setIsAllocateDisabled(true);
-    };
-
-    const handleCopyFGCode = (sourceIndex) => {
-        const valueToCopy = fgCodes[sourceIndex];
-        // if (!valueToCopy || valueToCopy.length !== 2) {
-        //     Swal.fire("Invalid FG Code", "Enter a valid 2-digit number before copying.", "warning");
-        //     return;
-        // }
-
-        if (!valueToCopy || valueToCopy.length < 2 || valueToCopy.length > 3) {
-            Swal.fire("Invalid FG Code", "Enter a valid 2 or 3-digit number before copying.", "warning");
-            return;
-        }
-
-        setFgCodes((prev) => {
-            const updated = { ...prev };
-            selectedRows.forEach((i) => {
-                updated[i] = valueToCopy; // Copy to all selected
+    useEffect(() => {
+        if (ShowFgPage) {
+            // Initialize rows from selectedRows
+            const initialRows = Array.from(selectedRows).map((originalIndex) => {
+                const detail = piDetails[originalIndex] || {};
+                return {
+                    originalIndex,
+                    ean_number: detail.article_number || "",
+                    purchorder: detail.purchorder || detail.po_number || detail.category2 || "",
+                    po_tot_qty: Number(detail.quantity) || 0,
+                    fg_code: "",
+                    start_qty: 1,
+                    end_qty: Number(detail.quantity) || 0,
+                };
             });
-            return updated;
-        });
-    };
-
-    const handleclosefg = async () => {
-        setShowFgPage(false)
-        setIsAllocateDisabled(false)
-    }
-
-
-    const handleFgCodeSubmit = async () => {
-        // 🔍 Find all invalid FG code rows
-        const invalidFGRows = Array.from(selectedRows).filter(
-            (index) => !fgCodes[index] || fgCodes[index].length < 2 || fgCodes[index].length > 3
-        );
-
-        if (invalidFGRows.length > 0) {
-            const rowDetails = invalidFGRows.map((index) => {
-                const detail = piDetails[index];
-                console.log('detail', detail)
-                return `Row ${index + 1} (Article: ${detail.article_number || "N/A"})`;
-            });
-
-            Swal.fire(
-                "Invalid FG Codes",
-                `\n\n${rowDetails.join("\n")}`,
-                "warning"
-            );
-            return;
+            setRows(initialRows);
         }
-        setShowFgPage(false);
+    }, [ShowFgPage, selectedRows, piDetails]);
+
+    const handleAllocate = async (offlineConfirmed) => {
+        const isOfflineConfirmed = offlineConfirmed === true;
         setShowLoader(true);
-
         // Convert selectedRows Set to an array and map to the required format
         const selectedData = Array.from(selectedRows).map(index => {
             const detail = piDetails[index];
@@ -471,13 +453,12 @@ const Pcs = () => {
             let FileOutputType = '';
             if (MachineNO.includes('PL')) {
                 FileOutputType = 'xml';
-            } else if (MachineNO.includes('SIM') || MachineNO.includes('CLS')) {
+            } else if (MachineNO.includes('SIM') || MachineNO.includes('CLS') || MachineNO.includes('RIM')) {
                 FileOutputType = 'excel';
             }
 
             return {
                 pi_number: selectedItem || '',
-                fg_code: fgCodes[index] || '',
                 ean_number: detail.article_number || '',
                 purch_order: detail.purchorder || detail.category2 || detail.po_number || '',
                 quantity: detail.quantity || '',
@@ -488,7 +469,7 @@ const Pcs = () => {
             };
         })
 
-        const requestData = { insertData: selectedData };
+        const requestData = { insertData: selectedData, offline_confirmed: isOfflineConfirmed };
         console.log("requestData EPC", requestData);
 
         try {
@@ -502,16 +483,16 @@ const Pcs = () => {
                 const epcData = response.data;
                 console.log("EPC Generated", epcData);
                 setIsAllocateClicked(true);
-                setIsUpdateDisabled(true);
+                setIsUpdateDisabled(false);
                 setIsAllocateDisabled(true);
                 setGetEPC(epcData);
 
                 Swal.fire({
                     icon: 'success',
                     title: 'Success',
-                    text: 'Allocation & FG  Has Been Successfully Submited',
+                    text: 'Allocation Has Been Successfully',
                     showConfirmButton: false,
-                    timer: 3000, // 3 seconds
+                    timer: 1000, // 2 seconds
                     background: '#f0f0f0',
                     customClass: {
                         title: 'swal2-title',
@@ -520,13 +501,28 @@ const Pcs = () => {
                     }
                 });
             } else {
-                toast.error('Allocation & FG Has Not Been Submit !');
+                toast.error('Allocation Not Been Submit !');
             }
         } catch (error) {
-            if (error.response.data.detail) {
-                toast.error(error.response.data.detail);
+            const detail = error.response?.data?.detail;
+            if (detail && detail.includes("OFFLINE_WARNING")) {
+                setShowLoader(false);
+                const result = await Swal.fire({
+                    title: 'Offline Warning',
+                    text: 'Unable to check in Portal. You are now offline.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'OK',
+                    cancelButtonText: 'Cancel'
+                });
+                if (result.isConfirmed) {
+                    await handleAllocate(true);
+                }
+                return;
+            } else if (detail) {
+                toast.error(detail);
             } else {
-                toast.error('An error occurred during allocation & FG.');
+                toast.error('An error occurred during allocation.');
             }
             console.error(error);
         } finally {
@@ -536,28 +532,209 @@ const Pcs = () => {
     };
 
 
-    const handleUpdate = async () => {
-        try {
-            // Aggregate all selected ean_numbers and purchase orders
-            const eanNumbers = Array.from(selectedRows).map((index) => {
-                const detail = piDetails[index];
-                return detail.article_number;
-            });
-            const Purchorder = Array.from(selectedRows).map((index) => {
-                const detail = piDetails[index];
-                return detail.purchorder || "";
-            });
-            const selectedData = {
-                pi_number: selectedItem || "",
-                ean_number: eanNumbers,
-                purch_order: Purchorder,
-                machine: MachineNO || "",
-                force_update: 'NO',
+    //  Add new FG row for same EAN/PO
+    const handleAddRow = (rowIndex) => {
+        const currentRow = rows[rowIndex];
+        const { end_qty, po_tot_qty, ean_number, purchorder, originalIndex } = currentRow;
+
+        // find all rows for same originalIndex (same source line item)
+        const sameGroup = rows.filter(
+            (r) => r.originalIndex === originalIndex
+        );
+
+        const totalUsed = sameGroup.reduce(
+            (sum, r) => sum + (Number(r.end_qty) - Number(r.start_qty) + 1),
+            0
+        );
+
+        if (totalUsed >= po_tot_qty) {
+            Swal.fire(
+                "Limit Reached",
+                `Total quantity ${po_tot_qty} already allocated.`,
+                "warning"
+            );
+            return;
+        }
+
+        const newStart = totalUsed + 1;
+        const newEnd = po_tot_qty;
+
+        const newRow = {
+            ...currentRow,
+            fg_code: "",
+            start_qty: newStart,
+            end_qty: newEnd,
+        };
+
+        setRows((prev) => {
+            const updated = [...prev];
+            updated.splice(rowIndex + 1, 0, newRow);
+            return updated;
+        });
+    };
+    // Copy FG Code to ALL rows
+    const handleCopyFGCode = (rowIndex) => {
+        const valueToCopy = rows[rowIndex].fg_code.trim();
+        if (!valueToCopy || valueToCopy.length < 2 || valueToCopy.length > 3) {
+            Swal.fire("Invalid FG Code", "Enter a valid 2 or 3-digit FG Code.", "warning");
+            return;
+        }
+
+        setRows((prev) =>
+            prev.map((r) => {
+                const start = Number(r.start_qty);
+                const end = Number(r.end_qty);
+                const totalQty = Number(r.po_tot_qty);
+
+
+                let productionQty = 0;
+                if (!isNaN(start) && !isNaN(end) && end >= start) {
+                    productionQty = end - start + 1;
+                }
+
+                // Validate end_qty not exceeding total
+                if (end > totalQty) {
+                    Swal.fire(
+                        "Invalid End Qty",
+                        `End Qty (${end}) cannot exceed Total Qty (${totalQty})`,
+                        "warning"
+                    );
+                    return { ...r, fg_code: valueToCopy, end_qty: totalQty, production_qty: totalQty - start + 1 };
+                }
+
+                return { ...r, fg_code: valueToCopy, production_qty: productionQty };
+            })
+        );
+
+        // Swal.fire("Copied!", "FG Code copied and Production Qty recalculated.", "success");
+    };
+
+    const handleChange = (index, field, value) => {
+        setRows((prev) =>
+            prev.map((r, i) => {
+                if (i !== index) return r;
+
+                let updated = { ...r, [field]: value };
+
+                const start = Number(updated.start_qty);
+                const end = Number(updated.end_qty);
+                const totalQty = Number(updated.po_tot_qty);
+
+                // 🔹 Validate end_qty not exceeding total
+                if (field === "end_qty" && end > totalQty) {
+                    Swal.fire(
+                        "Invalid End Qty",
+                        `End Qty (${end}) cannot exceed Total Qty (${totalQty})`,
+                        "warning"
+                    );
+                    updated.end_qty = totalQty;
+                }
+
+                // 🔹 Calculate production_qty dynamically
+                const startVal = Number(updated.start_qty);
+                const endVal = Number(updated.end_qty);
+                if (!isNaN(startVal) && !isNaN(endVal) && endVal >= startVal) {
+                    updated.production_qty = endVal - startVal + 1;
+                } else {
+                    updated.production_qty = 0;
+                }
+
+                return updated;
+            })
+        );
+    };
+
+
+
+    const handleclosefg = async () => {
+        setShowFgPage(false)
+        setIsAllocateDisabled(true)
+    }
+
+
+    const handleFgCodeSubmit = async () => {
+        // Validation
+        for (let r of rows) {
+            if (!r.fg_code || r.fg_code.length < 2 || r.fg_code.length > 3) {
+                Swal.fire("Invalid FG Code", `FG Code missing or invalid for EAN ${r.ean_number}`, "warning");
+                return;
+            }
+            if (Number(r.start_qty) < 1 || Number(r.end_qty) < Number(r.start_qty)) {
+                Swal.fire("Invalid Range", `Check Start/End Qty for FG ${r.fg_code}`, "warning");
+                return;
+            }
+        }
+
+        // Group validation per Original Index (Source Line Item)
+        const grouped = {};
+        rows.forEach((r) => {
+            const key = r.originalIndex;
+            grouped[key] = grouped[key] || {
+                po_tot_qty: r.po_tot_qty,
+                used: 0,
+                label: `${r.ean_number}_${r.purchorder}`
             };
+            grouped[key].used += Number(r.end_qty) - Number(r.start_qty) + 1;
+        });
 
-            console.log("Selected Data:", selectedData);
-            setSelectedData(selectedData);
+        for (const [key, g] of Object.entries(grouped)) {
+            if (g.used > g.po_tot_qty) {
+                Swal.fire("Quantity Exceeded", `${g.label} exceeds total PO quantity.`, "error");
+                return;
+            }
+        }
+        // Prepare backend payload
+        const match = selectedItem.match(/(?<!\d)\d{5,}(?!\d)/);
+        const order_id = match ? match[0] : "";
 
+        const payload = rows.map((r) => ({
+            pi_number: selectedItem,
+            order_id: order_id,
+            ean_number: r.ean_number,
+            purchorder: r.purchorder || '',
+            fg_code: `${InlayCode || ''}${r.fg_code}`,
+            start_qty: Number(r.start_qty),
+            end_qty: Number(r.end_qty),
+            production_qty: Number(r.end_qty) - Number(r.start_qty) + 1,
+            po_tot_qty: r.po_tot_qty,
+            machine: MachineNO,
+            operator: `${UserFirstName} ${userLastName}` || '',
+        }));
+
+        try {
+            console.log("fg_code_payload", payload)
+            const response = await axios.post(`${Server}/api/Printing_API/insert_fgcode`, payload, {
+                headers: { "Content-Type": "application/json" },
+            });
+            console.log(response.data)
+            if (response.data.status == 'success') {
+
+                toast.success("FG Codes added successfully!");
+                handleclosefg();
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.detail || "Error submitting data");
+        }
+
+        const eanNumbers = Array.from(selectedRows).map((index) => {
+            const detail = piDetails[index];
+            return detail.article_number;
+        });
+        const Purchorder = Array.from(selectedRows).map((index) => {
+            const detail = piDetails[index];
+            return detail.purchorder || "";
+        });
+        const selectedData = {
+            pi_number: selectedItem || "",
+            ean_number: eanNumbers,
+            purch_order: Purchorder,
+            machine: MachineNO || "",
+            force_update: 'NO',
+        };
+
+        console.log("Selected Data:", selectedData);
+        setSelectedData(selectedData);
+        try {
             const response = await axios.post(`${Server}/api/Printing_API/update_fetch_data`, selectedData, {
                 headers: { "Content-Type": "application/json" },
             });
@@ -569,23 +746,10 @@ const Pcs = () => {
             const { diff, order_qty, prod_qty } = response.data.res_check;
 
             if (diff > 0) {
-                const { value: isConfirm } = await Swal.fire({
-                    title: 'Do you really want to Update?',
-                    text: `Differences ${diff} Qty that have not been updated. Order Qty- ${order_qty} And production Qty- ${prod_qty}`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Force Update',
-                    cancelButtonText: 'Cancel Update',
-                    reverseButtons: true,
-                });
-
-                console.log("isConfirm", isConfirm);
-                if (!isConfirm) return;
-
                 const percentageDiff = ((order_qty - prod_qty) / order_qty) * 100;
-                setpercentageDiff(percentageDiff)
+                setpercentageDiff(percentageDiff);
 
-                console.log("percentageDiff", percentageDiff)
+                console.log("percentageDiff", percentageDiff);
                 if (percentageDiff <= 9) {
                     await executeForceUpdate(selectedData, true);
                 } else {
@@ -606,6 +770,66 @@ const Pcs = () => {
             // console.error("API call error:", error);
             toast.error(error.response.data.detail);
         }
+
+    };
+
+
+    const handleUpdate = async () => {
+
+        try {
+            // 1. Prepare payload to check current status
+            const eanNumbers = Array.from(selectedRows).map((index) => {
+                const detail = piDetails[index];
+                return detail.article_number;
+            });
+            const Purchorder = Array.from(selectedRows).map((index) => {
+                const detail = piDetails[index];
+                return detail.purchorder || "";
+            });
+            const selectedData = {
+                pi_number: selectedItem || "",
+                ean_number: eanNumbers,
+                purch_order: Purchorder,
+                machine: MachineNO || "",
+                force_update: 'NO',
+            };
+
+            // 2. Fetch status
+            const response = await axios.post(`${Server}/api/Printing_API/update_fetch_data`, selectedData, {
+                headers: { "Content-Type": "application/json" },
+            });
+            console.log("ResponseGetData", response.data);
+            const { diff, order_qty, prod_qty } = response.data.res_check;
+
+            // 3. If differences exist, alert the user BEFORE showing FG page
+            if (diff > 0) {
+                const result = await Swal.fire({
+                    title: 'Production Status',
+                    text: `Differences: ${diff} Qty pending. Order Qty: ${order_qty}, Production Qty: ${prod_qty}.`,
+                    icon: 'info',
+                    showCancelButton: true,
+                    confirmButtonText: 'Proceed to Enter FG Codes',
+                    cancelButtonText: 'Cancel'
+                });
+
+                if (!result.isConfirmed) return;
+            }
+
+            // 4. Proceed to show FG page
+            setShowFgPage(true);
+
+            const fgCodeResponse = await axios.get(`${Server}/app/printing_api/Get_fg_code?pi_number=${selectedItem}`);
+            const baseFGCode = fgCodeResponse.data.fg_code || ""; // Example: "HP10245TI18ZU"
+
+            //  Auto-fill all rows with base FG Code
+            setInlayCode(baseFGCode)
+
+        } catch (error) {
+            console.error("Error during update check:", error);
+            // Check if error response exists before accessing data
+            const errorMsg = error.response?.data?.detail || "Failed to fetch data from server.";
+            Swal.fire("Error", errorMsg, "error");
+        }
     };
 
     const executeForceUpdate = async (selectedData, isForced) => {
@@ -620,7 +844,9 @@ const Pcs = () => {
             const forceUpdateResponse = await axios.post(`${Server}/api/Printing_API/update_fetch_data`, forceUpdateData, {
                 headers: { 'Content-Type': 'application/json' },
             });
-
+            const match = selectedItem.match(/(?<!\d)\d{5,}(?!\d)/);
+            const order_id = match ? match[0] : "";
+            console.log('order_id', order_id)
             console.log("ResponseGetData after force update", forceUpdateResponse.data.data);
             setSummaryData(forceUpdateResponse.data.data);
             setRefetchData(true);
@@ -629,18 +855,18 @@ const Pcs = () => {
 
             setSelectedItem('')
 
-            await logInsert(forceUpdateData, forceUpdateResponse.data.res_check.diff, percentageDiff);
+            await logInsert(forceUpdateData, forceUpdateResponse.data.res_check.diff, percentageDiff, order_id);
         } catch (error) {
             toast.error(error.response.data.detail);
             // console.error("Error during force update:", error);
         }
     };
 
-    const logInsert = async (forceUpdateData, diff, percentageDiff) => {
+    const logInsert = async (forceUpdateData, diff, percentageDiff, order_id) => {
         console.log("percentageDiffinlog", percentageDiff)
         try {
             const LogInsertResponse = await axios.post(
-                `${LogInsert}/api/log_insert/?software=PrintingMaster&type=Force Updated&details=${UserFirstName} has Force Updated ${JSON.stringify(forceUpdateData)} Differences ${diff} Qty.`,
+                `${Server}/api/Printing_api/logs?software=PrintingMaster&type=Force Updated&details=${UserFirstName} has Force Updated ${JSON.stringify(forceUpdateData)} Differences ${diff} Qty&order_id=${order_id}`,
                 { headers: { 'Content-Type': 'application/json' } }
             );
             console.log('LogInsertResponse', LogInsertResponse.data.message);
@@ -691,6 +917,17 @@ const Pcs = () => {
                 <><option value="">Select File Type</option>
                     <option value="ARTICLEWISE">ARTICLEWISE</option>
                     <option value="POWISE">POWISE</option>
+                    <option value="SINGLE">SINGLE</option>
+                    <option value="SIZEWISE">SIZEWISE</option>
+                    <option value="COLORWISE">COLORWISE</option>
+                </>
+            );
+        }
+
+        if (selectedItem.startsWith('TG')) {
+            return (
+                <><option value="">Select File Type</option>
+                    <option value="ARTICLEWISE">ARTICLEWISE</option>
                     <option value="SINGLE">SINGLE</option>
                     <option value="SIZEWISE">SIZEWISE</option>
                     <option value="COLORWISE">COLORWISE</option>
@@ -785,6 +1022,18 @@ const Pcs = () => {
                 </>
             );
         }
+        if (selectedItem.startsWith('RL')) {
+            return (
+                <>
+                    <option value="">Select File Type</option>
+                    <option value="SINGLE">SINGLE</option>
+                    <option value="SIZEWISE">SIZEWISE</option>
+                    <option value="pantone">PANTONE</option>
+                    <option value="COLORWISE">COLORWISE</option>
+
+                </>
+            );
+        }
         if (selectedItem.startsWith('CP_AV')) {
             return (
                 <>
@@ -820,7 +1069,7 @@ const Pcs = () => {
                 </>
             );
         }
-        if (selectedItem.startsWith('SN') || selectedItem.startsWith('FP') || selectedItem.startsWith('CG') || selectedItem.startsWith('IH') || selectedItem.startsWith('GC') || selectedItem.startsWith('SH') || selectedItem.startsWith('MN') || selectedItem.startsWith('CL')) {
+        if (selectedItem.startsWith('SN') || selectedItem.startsWith('FP') || selectedItem.startsWith('CG') || selectedItem.startsWith('IH') || selectedItem.startsWith('GC') || selectedItem.startsWith('SH') || selectedItem.startsWith('MN') || selectedItem.startsWith('CL') || selectedItem.startsWith('RR') || selectedItem.startsWith('HT') || selectedItem.startsWith('ZL') || selectedItem.startsWith('BR')) {
             return (
                 <>
                     <option value="">Select File Type</option>
@@ -872,50 +1121,80 @@ const Pcs = () => {
                             <thead>
                                 <tr>
                                     <th>Sr No</th>
-                                    <th>FG Code</th>
                                     <th>EAN Number</th>
                                     <th>Purchase Order</th>
+                                    <th>Total Qty</th>
+                                    <th>Start Qty</th>
+                                    <th>End Qty</th>
+                                    <th>Inlay code</th>
+                                    <th>FG Code</th>
+                                    <th>Pro.Qty</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {Array.from(selectedRows).map((originalIndex, i) => {
-                                    const detail = piDetails[originalIndex] || {};
+                                {rows.map((row, i) => (
 
-                                    return (
-                                        <tr key={originalIndex}>
-                                            <td>{i + 1}</td>
-                                            <td>
-                                                <input
-                                                    type="text"
-                                                    maxLength={3}
-                                                    value={fgCodes[originalIndex] || ""}
-                                                    onChange={(e) => {
-                                                        const value = e.target.value.replace(/[^0-9]/g, "");
-                                                        setFgCodes((prev) => ({ ...prev, [originalIndex]: value }));
-                                                    }}
-                                                    placeholder="FG"
-                                                    className="fg-code-input"
-                                                />
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCopyFGCode(originalIndex)}
-                                                    style={{
-                                                        background: "transparent",
-                                                        border: "none",
-                                                        cursor: "pointer",
-                                                        fontSize: "1rem",
-                                                    }}
-                                                    title="Copy to selected rows"
-                                                >
-                                                    <FaRegCopy size={15} />
-                                                </button>
-                                            </td>
-                                            <td>{detail.article_number || ''}</td>
-                                            <td>{detail.purchorder || detail.category2 || detail.po_number || ''}</td>
-                                        </tr>
-                                    );
-                                })}
+                                    <tr key={i}>
+                                        <td>{i + 1}</td>
+                                        <td>{row.ean_number}</td>
+                                        <td>{row.purchorder}</td>
+                                        <td>{row.po_tot_qty}</td>
+                                        <td>
+                                            <input
+                                                type="number"
+                                                value={row.start_qty}
+                                                onChange={(e) => handleChange(i, "start_qty", e.target.value)}
+                                                className="fg-code-input"
+                                            />
+                                        </td>
+                                        <td>
+                                            <input
+                                                type="number"
+                                                value={row.end_qty}
+                                                onChange={(e) => handleChange(i, "end_qty", e.target.value)}
+                                                className="fg-code-input"
+                                            />
+                                        </td>
+                                        <td>{InlayCode || ""}</td>
+                                        <td>
+                                            <input
+                                                type="text"
+                                                maxLength={3}
+                                                value={row.fg_code}
+                                                onChange={(e) =>
+                                                    handleChange(i, "fg_code", e.target.value.replace(/[^0-9]/g, ""))
+                                                }
+                                                className="fg-code-input"
+                                                placeholder="FG"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopyFGCode(i)}
+                                                style={{
+                                                    background: "transparent",
+                                                    border: "none",
+                                                    cursor: "pointer",
+                                                }}
+                                                title="Copy FG Code"
+                                            >
+                                                <FaRegCopy size={15} />
+                                            </button>
+                                        </td>
+                                        <td style={{ fontWeight: "600", color: "#007bff" }}>
+                                            {row.production_qty || ""}
+                                        </td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleAddRow(i)}
+                                                className="add-row-btn"
+                                            >
+                                                + Add
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
@@ -956,6 +1235,13 @@ const Pcs = () => {
                             <option value="SH">Sheridan</option>
                             <option value="MN">MANACA</option>
                             <option value="CL">Continuity Label</option>
+                            <option value="RR">Rare Rabbit</option>
+                            <option value="RL">Reliance Trends</option>
+                            <option value="HT">Hartex</option>
+                            <option value="ZL">Zeel</option>
+                            <option value="BR">The Bear House</option>
+                            <option value="TG">Tiny Girl</option>
+
                         </select>
                     </div>
                     <div className="Pcs_Container_Header_companyName">
@@ -1023,12 +1309,12 @@ const Pcs = () => {
                             const piNumber = piNumberObj.pi_number;
                             const isSelected = piNumber === selectedItem;
                             const isToPrint = piNumberObj.status === "To-Print";
-
+                            const epcstatus = piNumberObj.epcstatus == null
                             return (
                                 <li
                                     key={index}
                                     onClick={() => handleClick(piNumber)}
-                                    className={`${isSelected ? 'selected' : ''} ${isToPrint ? 'to-print' : ''}`}
+                                    className={`${isSelected ? 'selected' : ''} ${isToPrint ? 'to-print' : ''} ${epcstatus ? "epcstatus" : ""}`}
                                     style={{ cursor: toPrintPI && piNumber !== toPrintPI ? 'pointer' : 'pointer' }}
                                 // style={{ cursor: toPrintPI && piNumber !== toPrintPI ? 'not-allowed' : 'pointer' }}
                                 >
@@ -1054,7 +1340,7 @@ const Pcs = () => {
                                     </select>
                                 </div>
                                 {SelectedFIleType && (
-                                    (selectedItem.startsWith('WEL') || selectedItem.startsWith('NV') || selectedItem.startsWith('HP')) && (
+                                    (selectedItem.startsWith('NV') || selectedItem.startsWith('HP')) && (
                                         <div className="Pcs_Container_Grid_PI_details_fileType_is_split">
                                             <label>XML in splits of 5000?</label>
                                             <select
@@ -1068,7 +1354,18 @@ const Pcs = () => {
                                         </div>
                                     )
                                 )}
-
+                                {SelectedFIleType && (
+                                    (selectedItem.startsWith('RL') || selectedItem.startsWith('BR') || selectedItem.startsWith('CC') || selectedItem.startsWith('TG')) && (
+                                        <div className="Pcs_Container_Grid_PI_details_fileType_is_logbit_killpwd">
+                                            <label>KILLPWD</label>
+                                            <input type="text" value={KILLPWD} onChange={(e) => setKILLPWD(e.target.value)} />
+                                            <label>LOCKBITS</label>
+                                            <input type="text" value={LOCKBITS} onChange={(e) => setLOCKBITS(e.target.value)} />
+                                            <label>ACCESSPASS</label>
+                                            <input type="text" value={accessPASS} onChange={(e) => setaccessPass(e.target.value)} />
+                                        </div>
+                                    )
+                                )}
                                 {SelectedFIleType && (
                                     <div className='Pcs_Container_Grid_PI_details_GeneratedButton'>
                                         <button onClick={handleGenerated}>{MachineNO === "PL" ? ' Generate Xml File' : 'Generate Excel file'}</button>

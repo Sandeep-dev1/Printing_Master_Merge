@@ -4,7 +4,6 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel
 from typing import Optional
 from config import config
-from config_tagid import config_tagid
 import hashlib
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -118,18 +117,18 @@ def get_distinct_status_with_ean(brand, tbl_orders_details, pi_number, ean_no, p
             conn.close()
 
 
-def update_order_status_sb_walmart(brand, pi_number, ean_number, machine, purch_order, fetched_data,fg_code):
+def update_order_status_sb_walmart(brand, pi_number, ean_number, machine, purch_order, fetched_data):
     tbl_orders = orders_Dict.get(brand)
     allocated_on = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     # print('updating  data in order table',brand, pi_number, ean_number, machine, purch_order, fetched_data ,fg_code)
     if brand in ['TRI']:
-        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}',production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND stock_segment='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""
+        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND stock_segment='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""
     elif brand in ['WEL']:
-        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}',production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND so_no='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""
+        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND so_no='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""
     elif brand in ['HP', 'NV']:
-        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}',production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
+        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
     elif brand in ['TT']:
-        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}',production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND purchorder='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""    
+        sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND purchorder='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""    
     # print(sql_query_orders)
     conn = None
     updated_rows = 0
@@ -230,8 +229,8 @@ def update_machine_sb_walmart(customer, pi_no, ean_no, machine, operator, purch_
                 FROM {orderDetailsTable}
                 WHERE pi_number='{pi_no}' AND ean_number='{ean_no}' AND (status = 'To-be-Printed' or status='To-Print') ORDER BY epc_number LIMIT {batch_no});"""
         
-    # print(sql1)
-    # print(sql2)
+    print(sql1)
+    print(sql2)
     conn = None
     updated_rows = 0
     try:

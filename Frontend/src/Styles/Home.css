@@ -260,17 +260,21 @@
 
                   &:hover {
                       color: black;
-                      background-color: #007bff;
+                      background-color: #a5cffc;
                   }
               }
 
               .selected {
-                  background-color: #007bff;
+                  background-color: #abd2f9;
                   color: black;
               }
 
               .to-print {
-                  background-color: #f8b6b4;
+                  background-color: #f9d4d3;
+                  color: black;
+              }
+              .epcstatus {
+                  background-color: rgb(244, 234, 218);
                   color: black;
               }
           }

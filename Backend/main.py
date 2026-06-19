@@ -26,14 +26,14 @@ import json
 # import aiopg
 import asyncio
 
-from func import update_login_status, update_local_completed, update_local_start, update_portal_printing, allocate_portal_printing, save_log, logOut_func, check_order_confirmed,check_isdeleted,check_isdeleted_inorderdate,check_isHold,check_isHold_order_date_tracker
+from func import update_login_status, update_local_completed, update_local_start, update_portal_printing, allocate_portal_printing, save_log, logOut_func, check_order_confirmed,check_isdeleted,check_isdeleted_inorderdate,check_isHold,check_isHold_order_date_tracker,get_order_id,Get_fg_code,allocated_count,get_local_order_qty,get_local_details_qty
 from update_func import get_distinct_ean, get_pi_details_1, get_pi_details_2, get_pi_details_3, getQtyCheck, update_orders_tbl, update_details_tbl, get_distinct_status
 from update_func import get_distinct_eanno, update_order_status, update_order_status_failed, getPINumbers, determine_shift, get_details_count
-from update_func import update_machine, update_not_allocated, update_order_tbl_epc, get_orders_count, update_order_status_plclssim, update_machine_plclssim
+from update_func import update_machine, update_not_allocated, update_order_tbl_epc, get_orders_count, update_order_status_plclssim, update_machine_plclssim,Get_Batch_Qty
 from SB_Walmart import update_order_status_sb_walmart, update_machine_sb_walmart, update_orders_tbl_sb_walmart, update_details_tbl_sb_walmart, get_distinct_status_with_ean, getQtyCheck_SB_Walmart, revert_orders_status_sb_walmart
 
 SOFTWARE = "PRINTING API"
-VERSION = '1.1.9'
+VERSION = '1.2.12'
 VERSION_CODE = 1
 
 SECRET_KEY = "a19d3f2f73ce21b64719f8e06422be6cb1c060cc684acfb02c887de0c9258d83"
@@ -68,27 +68,27 @@ def PrintException():
 # brand_prefix_dict = {'2': 'TT', '3': 'SU', '4': 'CC', '6': 'HP', '7': 'BH', '8': 'BL', '9': 'NV', '10': 'WEL', '13': 'ALOK', '17': 'TRI', '18': 'BHG'}
 brand_dict = {'Tata Trent': 'TT', 'Style Union': 'SU', 'Crimsoune Club': 'CC', 'Hindustan Pencil': 'HP', 'Big Hello': 'BH', 'Blazo': 'BL', 'Navneet': 'NV', 
               'Welspun': 'WEL', 'Alok': 'ALOK', 'Trident': 'TRI', 'BHG': 'BHG', 'Zecode': 'ZE', 'Ozarck': 'CP_OZ', 'Bramha': 'CP_BRAHMA', 'Avia': 'CP_AV', 
-              'Metro': 'ME', 'Go Colors': 'GC', 'IHOME': 'IH','Creative Garments':'CG','Focus Prints':'FP','Snitch':'SN','Sheridan':'SH','Manaca':'MN','CP_LABEL':'CL'}
+              'Metro': 'ME', 'Go Colors': 'GC', 'IHOME': 'IH','Creative Garments':'CG','Focus Prints':'FP','Snitch':'SN','Sheridan':'SH','Manaca':'MN','CP_LABEL':'CL', 'Rare Rabbit':'RR','Retailer Reliance Trends':'RL','Hartex':'HT','Zeel':'ZL','The Bear House':'BR','Tiny Girl':'TG'}
 
 orders_Dict = {'TT': 'tbltatatagidorder', 'SU': 'styleu_tagit_orders', 'CC': 'tbl_crimson_tagid_order', 'BL': 'tbl_blazo_tagid_order', 'ME': 'tbl_metro_tagid_order',
                'NV': 'tbl_navneet_tagid_order', 'WEL': 'welspun_tagid_orders', 'HP': 'tbl_hindustan_pencil_tagid_order', 'BHG': 'tbl_bhg_tagid_order', 
                 'ALOK': 'tbl_alok_tagid_order', 'TRI': 'trident_tagid_orders', 'BH': 'tbl_bighello_tagid_order', 'CP_AV': 'tbl_continuity_printer_tagid_order', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order', 'CP_OZ': 'tbl_continuity_printer_tagid_order', 'ZE': 'tbl_zecode_tagid_order',
-                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order', 'FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order'}
+                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order', 'FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order','RR':'tbl_rare_rabbit_tagid_order','RL':'tbl_reliance_tagid_order','HT':'tbl_hartex_tagid_order','ZL':'tbl_zeel_tagid_order','BR':'tbl_bear_house_tagid_order','TG':'tbl_tiny_girl_tagid_order'}
 
 orders_Details_Dict = {'CC': 'tbl_crimson_tagid_order_details', 'TT': 'tbltatatagidorderdetails', 'SU': 'styleu_ean_details_mas', 'ME': 'tbl_metro_tagid_order_details',
                 'BH': 'tbl_bighello_tagid_order_details', 'WEL': 'welspun_tagid_orders_details', 'TRI': 'trident_tagid_orders_details', 'ALOK': 'tbl_alok_tagid_order_details', 
                 'HP': 'tbl_hindustan_pencil_tagid_order_details', 'BL': 'tbl_blazo_tagid_order_details', 'NV': 'tbl_navneet_tagid_order_details', 
                 'BHG': 'tbl_bhg_tagid_order_details', 'ZE': 'tbl_zecode_tagid_order_details', 'CP_AV': 'tbl_continuity_printer_tagid_order_details', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order_details', 'CP_OZ': 'tbl_continuity_printer_tagid_order_details',
-                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details'}
+                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details','RR':'tbl_rare_rabbit_tagid_order_details','RL':'tbl_reliance_tagid_order_details','HT':'tbl_hartex_tagid_order_details','ZL':'tbl_zeel_tagid_order_details','BR':'tbl_bear_house_tagid_order_details','TG':'tbl_tiny_girl_tagid_order_details'}
 
 brand_prefix_dict = {'2': 'TT', '3': 'SU', '4': 'CC', '5': 'SILA', '6': 'HP', '7': 'BH', '8': 'BL', '9': 'NV', '10': 'WEL', '13': 'ALOK', '14': 'CP_AV', 
-                        '15': 'CP_BRAHMA', '16': 'CP_OZ', '17': 'TRI', '18': 'BHG', '19': 'ME', '20': 'ZE', '21':'GC', '22':'IH','23':'CG','25':'FP','24':'SN','27':'SH','28':'MN','26':'CL'}
+                        '15': 'CP_BRAHMA', '16': 'CP_OZ', '17': 'TRI', '18': 'BHG', '19': 'ME', '20': 'ZE', '21':'GC', '22':'IH','23':'CG','25':'FP','24':'SN','27':'SH','28':'MN','26':'CL','29':'RR','30':'RL','31':'HT','32':'ZL','33':'BR','34':'TG'}
 
 brand_folderNames = {'TT': 'TATA', 'SU': 'Style Union', 'CC': 'Crimson Club', 'BH': 'Big Hello', 'BL': 'BLAZO', 'ALOK': 'ALOK-INDUSTRIES', 'BHG': 'BHG', 
                      'HP': 'HINDUSTAN PENCIL', 'NV': 'NAVNEET', 'TRI': 'TRIDENT', 'WEL': 'WELSPUN', 'ZE': 'ZECODE', 'SILA': 'SILA', 'CP_AV': 'AVIA', 'CP_BRAHMA': 'BRAHMA', 
-                     'CP_OZ': 'OZARCK', 'ME': 'METRO', 'GC': 'Go Colours', 'IH': 'IHome','CG':'Creative Garments','FP':'Focus Prints','SN':'Snitch','SH':'Sheridan','MN':'MANACA','CP_LABEL':'Continuity Label'}
+                     'CP_OZ': 'OZARCK', 'ME': 'METRO', 'GC': 'Go Colours', 'IH': 'IHome','CG':'Creative Garments','FP':'Focus Prints','SN':'Snitch','SH':'Sheridan','MN':'MANACA','CL':'Continuity Label','RR': 'Rare Rabbit','RL':'Retailer Reliance Trends','HT':'Hartex','ZL':'Zeel','BR':'Bear House','TG':'Tiny Girl'}
 
 mths_dict = {'JAN': 'January', 'FEB': 'Febuary', 'MAR': 'March', 'APR': 'April', 'MAY': 'May', 'JUN': 'June', 'JUL': 'July', 'AUG': 'August', 'SEP': 'Sepember', 'OCT': 'October', 'NOV': 'November', 'DEC': 'December'}
 
@@ -105,6 +105,19 @@ class User(BaseModel):
 class Access(BaseModel):
     about_access: bool
     contacts_access: bool
+class FGCodeRequest(BaseModel):
+    pi_number: str
+    order_id: str
+    ean_number: str
+    purchorder: str
+    fg_code: str
+    start_qty: int
+    end_qty: int
+    production_qty: int
+    po_tot_qty: int
+    machine: Optional[str] = None
+    operator: Optional[str] = None  
+ 
 
 def verify_password(plain_password, hashed_password):
     # print(hashlib.md5(plain_password.encode()).hexdigest(), hashed_password)
@@ -156,7 +169,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
         cur.execute(sql)
         row = cur.fetchone()
         user = {"username": row[0], "user_role": row[1], "user_info": str(row[2]), "user_firstname": row[3], "user_lastname": row[4], "user_contact": row[5], "current_status": row[6], "password": row[7]}
-        print('user: ',  user.get('username'), user.get('password'))
+        # print('user: ',  user.get('username'), user.get('password'))
         cur.close()
     except:
         PrintException()
@@ -172,8 +185,8 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
                 headers={"WWW-Authenticate": "Bearer"},
             )
     
-    if user.get('user_info') not in ['PL', 'CLS', 'SIM', 'SIM2']:
-        print(user.get('user_info'), user.get('current_status'))
+    if user.get('user_info') not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
+        # print(user.get('user_info'), user.get('current_status'))
         if str(user.get('current_status'))=='LOG IN':
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -189,7 +202,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     elif user.get('current_status')!='LOG IN':
         username=user.get('username')
         LOG_DETAILS = f'{username} logged in at {log_in_time}'
-        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
+        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS,)
         await asyncio.to_thread(update_login_status, form_data.username)
         
     access_token = create_access_token(data={"sub": form_data.username})
@@ -200,6 +213,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     sql = f"""SELECT username, user_role, user_info, user_firstname, user_lastname, user_contact, current_status, password FROM software_users WHERE username='{form_data.username}' AND user_status = 'ACTIVE'"""
     conn = None
+    # print(sql)
     try:
         params = config()
         conn = psycopg2.connect(**params)
@@ -225,6 +239,44 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     access_token = create_access_token(data={"sub": form_data.username})
     return {"access_token": access_token, "token_type": "bearer", "username": form_data.username, "user_role": user.get('user_role'), "user_info": str(user.get('user_info')), "user_firstname": user.get('user_firstname'), "user_lastname": user.get('user_lastname'), "user_contact": user.get('user_contact'), "current_status": user.get('current_status')}
     
+def insert_fg_code(data: FGCodeRequest):
+    # current_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    sql_query = """
+        INSERT INTO public.fg_codes_details
+        (pi_number, order_id, ean_number, purchorder, fg_code, start_qty, end_qty, production_qty, po_tot_qty, machine, operator)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """
+
+    conn = None
+    try:
+        params = config()
+        conn = psycopg2.connect(**params)
+        cur = conn.cursor()
+
+        cur.execute(sql_query, (
+            data.pi_number,
+            data.order_id,
+            data.ean_number,
+            data.purchorder,
+            data.fg_code,
+            data.start_qty,
+            data.end_qty,
+            data.production_qty,
+            data.po_tot_qty,
+            data.machine,
+            data.operator
+        ))
+
+        conn.commit()
+        cur.close()
+        # print("✅ FG Code Inserted Successfully")
+    except Exception as e:
+        print("❌ Database Error:", e)
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if conn:
+            conn.close()    
 
 # api fetching pi 
 @app.get("/api/Printing_API/getPINumber")
@@ -285,7 +337,7 @@ async def fetch_pi_func(data: piDetails):
         ean_list = await asyncio.to_thread(get_distinct_ean, pi_number, machine)
         # print(ean_list)
         # print(machine)
-        if machine not in ['PL', 'CLS', 'SIM', 'SIM2']:
+        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
             if len(ean_list) == 1 and len(ean_list[0]) < 7:
                 fetched_data = await asyncio.to_thread(get_pi_details_1, brand, pi_number, machine)
             else:
@@ -298,28 +350,28 @@ async def fetch_pi_func(data: piDetails):
                 res_data = [{'purchorder': str(int(d[0])), 'article_number': str(int(d[1])), 'status': d[2], 'quantity': d[3], 'size': d[4], 'stylecolor': d[5], 'bad_qty': d[6]} for d in fetched_data]
             elif brand == 'GC':
                 res_data = [{'po_number': d[0], 'article_number': str(int(d[1])), 'status': d[2], 'quantity': d[3], 'descr': d[4], 'size': d[5], 'standard_size': d[6], 'bad_qty': d[7]} for d in fetched_data]
-            elif brand == 'FP':
+            elif brand in ['FP','ZL']:
                 res_data = [{'article_number': str(int(d[0])), 'status': d[1], 'quantity': d[2], 'size': d[3], 'bad_qty': d[4]} for d in fetched_data]
             elif brand == 'SH':
                 res_data = [{'article_number': str(int(d[0])), 'status': d[1], 'quantity': d[2], 'category1': d[3],'category2': d[4], 'bad_qty': d[5]} for d in fetched_data]
             elif brand == 'MN':
                 res_data = [{'article_number': d[0], 'status': d[1], 'quantity': d[2], 'category1': d[3],'bad_qty': d[4]} for d in fetched_data]
-            elif brand in ['SU', 'CC', 'BH', 'BL', 'WEL', 'TRI', 'ZE', 'ME', 'IH','CG','SN']:
+            elif brand in ['SU', 'CC', 'BH', 'BL', 'WEL', 'TRI', 'ZE', 'ME', 'IH','CG','SN','RR','RL','BR','TG']:
                 res_data = [{'article_number': str(int(d[0])), 'status': d[1], 'quantity': d[2], 'category1': d[3], 'category2': d[4], 'bad_qty': d[5]} for d in fetched_data]
             elif brand in ['NV', 'HP']:
                 res_data = [{'article_number': str(int(d[0])), 'status': d[1], 'quantity': d[2], 'category1': d[3], 'bad_qty': d[4]} for d in fetched_data]
-            elif brand in ['CP_AV', 'CP_BRAHMA', 'CP_OZ', 'BHG', 'ALOK','CL']:
+            elif brand in ['CP_AV', 'CP_BRAHMA', 'CP_OZ', 'BHG', 'ALOK','CL','HT']:
                 res_data = [{'article_number': str(int(d[0])), 'status': d[1], 'quantity': d[2], 'bad_qty': d[3]} for d in fetched_data]
     
         if len(res_data)>0:
             return res_data
         else:
-            raise HTTPException(status_code=404, detail="Data not found")
+            raise HTTPException(status_code=404, detail=f"Data not found ,PI- {pi_number}")
     except Exception as error:
         LOG_DETAILS = f'Error searching data for given {pi_number} for {machine} - {error}'
         await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
         PrintException()
-        raise HTTPException(status_code=404, detail=f"Error searching data for given {pi_number} for {machine}")
+        raise HTTPException(status_code=404, detail=f"{pi_number} has been printed, please update.")
     finally:
         end = time.time()
         print('Required Time: ', end-start)
@@ -340,7 +392,7 @@ async def update_zero_diff(ean_number, purch_order, brand, pi_number, machine, u
         tbl_orders = orders_Dict.get(brand)
         tbl_orders_details = orders_Details_Dict.get(brand)
         
-        if machine not in ['PL', 'CLS', 'SIM', 'SIM2']:
+        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
             order_res = await asyncio.to_thread(update_orders_tbl, brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder)
             details_res = await asyncio.to_thread(update_details_tbl, brand, tbl_orders_details, updated_on, pi_number, ean_no, machine, purchorder)
             
@@ -403,7 +455,7 @@ async def update_zero_diff(ean_number, purch_order, brand, pi_number, machine, u
                     # return updated_rows
                     # print(updated_rows)
                 except (Exception, psycopg2.DatabaseError) as error:
-                    LOG_DETAILS = f'Error updating data for given {pi_number} for {machine} - {error}'
+                    LOG_DETAILS = f'Error updating data in production_plan for given {pi_number} for {machine} - {error}'
                     await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
                     PrintException()
                     print(error)
@@ -421,7 +473,7 @@ async def update_zero_diff(ean_number, purch_order, brand, pi_number, machine, u
             query1 = f"SELECT SUM(CAST(quantity AS INTEGER)) as total_print_quantity, COUNT(ean_number) as article_count FROM {tbl_orders} WHERE pi_number='{pi_number}'"
             query2 = f"SELECT SUM(CAST(quantity AS INTEGER)) as total_printed_quantity, COUNT(ean_number) as printed_article_count FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed'"
             query3 = f"SELECT SUM(CAST(quantity AS INTEGER)) as printed_quantity_tm, COUNT(ean_number) as printed_articles_tm FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed' AND machine = '{machine}'"
-        elif brand in ['CC', 'BH', 'HP', 'NV', 'HP', 'BHG', 'BL', 'ZE', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'ME', 'IH', 'GC','CG','FP','SN','SH','MN','CL']:
+        elif brand in ['CC', 'BH', 'HP', 'NV', 'HP', 'BHG', 'BL', 'ZE', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'ME', 'IH', 'GC','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG']:
             query1 = f"SELECT SUM(CAST(po_tot_qty AS INTEGER)) as total_print_quantity, COUNT(ean_number) as article_count FROM {tbl_orders} WHERE pi_number='{pi_number}'"
             query2 = f"SELECT SUM(CAST(po_tot_qty AS INTEGER)) as total_printed_quantity, COUNT(ean_number) as printed_article_count FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed'"
             query3 = f"SELECT SUM(CAST(po_tot_qty AS INTEGER)) as printed_quantity_tm, COUNT(ean_number) as printed_articles_tm FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed' AND machine = '{machine}'"
@@ -454,12 +506,12 @@ async def update_zero_diff(ean_number, purch_order, brand, pi_number, machine, u
         # print('machine: ', machine)
         
         # update end printing date at order date tracker and at portal
-        if machine not in ['PL', 'CLS', 'SIM', 'SIM2']:
+        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
             if len(orders_data1) == 1 and orders_data1[0] == 'Printed':
                 await asyncio.to_thread(update_portal_printing, pi_number)
                 await asyncio.to_thread(update_local_completed, pi_number)
 
-        # if machine in ['PL', 'CLS', 'SIM', 'SIM2']:
+        # if machine in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3']:
         #     # move_workorder_folder
         #     folder_url = f"http://192.168.1.100:5015/api/printing_api/move_workorder_folder_printing?pi_number={pi_number}"
         #     folder_response = requests.post(folder_url)
@@ -489,7 +541,7 @@ async def get_data(fetch_data: Fetch_Data):
     brand = brand_pi[0]
     
     res_check = await asyncio.to_thread(getQtyCheck, brand, machine, pi_number, ean_number, purch_order)    
-    print('res_check: ', res_check)
+    # print('res_check: ', res_check)
     if force_update == 'NO':
         if res_check.get('diff') > 0:
             return {'res_check': res_check, 'data': {'Total_Print_Quantity': 0, 'Article_Count': 0, 'Total_Printed_Quantity': 0,
@@ -507,7 +559,7 @@ async def get_data(fetch_data: Fetch_Data):
             tbl_orders = orders_Dict.get(brand)
             tbl_orders_details = orders_Details_Dict.get(brand)
 
-            if machine not in ['PL', 'CLS', 'SIM', 'SIM2']:                
+            if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:                
                 order_res = await asyncio.to_thread(update_orders_tbl, brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder)
                 details_res = await asyncio.to_thread(update_details_tbl, brand, tbl_orders_details, updated_on, pi_number, ean_no, machine, purchorder)
                 # print(order_res)
@@ -585,7 +637,7 @@ async def get_data(fetch_data: Fetch_Data):
                 query1 = f"SELECT SUM(CAST(quantity AS INTEGER)) as total_print_quantity, COUNT(ean_number) as article_count FROM {tbl_orders} WHERE pi_number='{pi_number}'"
                 query2 = f"SELECT SUM(CAST(quantity AS INTEGER)) as total_printed_quantity, COUNT(ean_number) as printed_article_count FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed'"
                 query3 = f"SELECT SUM(CAST(quantity AS INTEGER)) as printed_quantity_tm, COUNT(ean_number) as printed_articles_tm FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed' AND machine = '{machine}'"
-            elif brand in ['CC', 'BH', 'HP', 'NV', 'HP', 'BHG', 'BL', 'ZE', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'ME', 'IH', 'GC','CG','FP','SN','SH','MN','CL']:
+            elif brand in ['CC', 'BH', 'HP', 'NV', 'HP', 'BHG', 'BL', 'ZE', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'ME', 'IH', 'GC','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG']:
                 query1 = f"SELECT SUM(CAST(po_tot_qty AS INTEGER)) as total_print_quantity, COUNT(ean_number) as article_count FROM {tbl_orders} WHERE pi_number='{pi_number}'"
                 query2 = f"SELECT SUM(CAST(po_tot_qty AS INTEGER)) as total_printed_quantity, COUNT(ean_number) as printed_article_count FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed'"
                 query3 = f"SELECT SUM(CAST(po_tot_qty AS INTEGER)) as printed_quantity_tm, COUNT(ean_number) as printed_articles_tm FROM {tbl_orders} WHERE pi_number='{pi_number}' AND status='Printed' AND machine = '{machine}'"
@@ -617,12 +669,12 @@ async def get_data(fetch_data: Fetch_Data):
             # print('machine: ', machine)
             
             # update end printing date at order date tracker and at portal
-            if machine not in ['PL', 'CLS', 'SIM', 'SIM2']:
+            if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
                 if len(orders_data1) == 1 and orders_data1[0] == 'Printed':
                     await asyncio.to_thread(update_portal_printing, pi_number)
                     await asyncio.to_thread(update_local_completed, pi_number)
 
-            # if machine in ['PL', 'CLS', 'SIM', 'SIM2]:
+            # if machine in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3']:
             #     # move_workorder_folder
             #     folder_url = f"http://192.168.1.100:5015/api/printing_api/move_workorder_folder_printing?pi_number={pi_number}"
             #     folder_response = requests.post(folder_url)
@@ -639,7 +691,6 @@ async def get_data(fetch_data: Fetch_Data):
 # epc generation api
 class epcGenerationData(BaseModel):
     pi_number: str 
-    fg_code: int | str
     ean_number: str 
     purch_order: str 
     quantity: int | str
@@ -651,11 +702,11 @@ class epcGenerationData(BaseModel):
 
 class epcGenerationList(BaseModel):
     insertData: List[epcGenerationData]  
+    offline_confirmed: Optional[bool] = False
 
 async def convert_to_dict_logs(epcGenerationData):
     return {
         'pi_number': epcGenerationData.pi_number,
-        'fg_code':epcGenerationData.fg_code,
         'ean_number': epcGenerationData.ean_number, 
         'purch_order': epcGenerationData.purch_order, 
         'quantity': epcGenerationData.quantity,
@@ -668,34 +719,60 @@ async def epc_generation_func(data: epcGenerationList):
     start = time.time()
     today = datetime.now() 
     update_date = today.strftime('%Y-%m-%d %H:%M:%S')  
-    # print('Details: ', len(data.insertData))
+    print('Details: ', (data.insertData))
     
     pi_number = data.insertData[0].pi_number
     machine = data.insertData[0].machine
     operator = data.insertData[0].operator
+    # ean_number=data.insertData[0].ean_number
     brand_pi = pi_number.split('20')
     brand = brand_pi[0]
     # print(brand)
-
+    # print('ean_number',ean_number)
+    
     # check order is Deleted
     order_count_check = check_isdeleted(pi_number) 
+    is_offline = False
     if order_count_check is None:
+         is_offline = True
          order_count_check=check_isdeleted_inorderdate(pi_number)
     if order_count_check == 1:
         raise HTTPException(status_code=404, detail=f"""{pi_number} is Deleted. Cannot Allocate""")
 
-    # check if order is confirmed
+    # check if order is not confirmed
     order_count_check = check_order_confirmed(brand, pi_number)
     if order_count_check == 0:
         raise HTTPException(status_code=404, detail="PI and Artwork are not confirmed!!!")
+
+    # check allocated PI Count
+    allocated_count_check = await asyncio.to_thread(allocated_count, machine)
+    if allocated_count_check >= 15:
+        raise HTTPException(status_code=404, detail=f"Allocated PI count {allocated_count_check} reached the limit (max 15). Please update existing PIs.")
         
     # check if order on Hold
     order_count_check = check_isHold(pi_number)
     if order_count_check is None:
+         is_offline = True
          order_count_check=check_isHold_order_date_tracker(pi_number)
+         
+    if is_offline and not data.offline_confirmed:
+        LOG_DETAILS = f"unable to check in Portal we are check with our local DB for (IsDeleted OR IsHold) for {pi_number}"
+        order_id=get_order_id(pi_number)
+        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS,order_id)
+        raise HTTPException(status_code=400, detail="OFFLINE_WARNING: You are now offline.")
+        
     if order_count_check == 1:
         raise HTTPException(status_code=404, detail=f"""{pi_number} is on Hold. Cannot Allocate""")
+
+    ean_number_list = [int(d.ean_number) for d in data.insertData]
+    # print('ean_number_list',ean_number_list)
+    local_order_qty = get_local_order_qty(brand, pi_number,machine,ean_number_list)
+    local_details_qty = get_local_details_qty(brand, pi_number,machine,ean_number_list)
+    # print('local_qty vs Details Qty',local_order_qty, local_details_qty)
+    if local_order_qty != local_details_qty:
+        raise HTTPException(status_code=404, detail=f"Quantity mismatch: PI quantity = {local_order_qty}, EPC count = {local_details_qty}.")
         
+
 
     qty_data = [int(d.quantity) for d in data.insertData]
     qty = sum(qty_data)
@@ -705,17 +782,17 @@ async def epc_generation_func(data: epcGenerationList):
     LOG_DATA_JSON = json.dumps(LOG_DATA)
     LOG_DETAILS = f'Allocated For pi_number {pi_number} and Machine {machine} having input "{LOG_DATA_JSON}"'
     # print(LOG_DETAILS)
-    await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
+    # await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
     
     distinct_ean_data = await asyncio.to_thread(get_distinct_eanno, pi_number, machine)
     if brand in ['CP_AV', 'CP_BRAHMA', 'CP_OZ']:
-        if machine in ['PL', 'CLS', 'SIM', 'SIM2']:
+        if machine in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
             # await asyncio.to_thread(update_order_status_plclssim, brand, pi_number, machine)
          conn = None
          params = config()
          conn = psycopg2.connect(**params)
          for d in data.insertData:
-            await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order,d.fg_code ,distinct_ean_data)
+            await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order,distinct_ean_data)
          if conn is not None:
             conn.close()
             await asyncio.to_thread(update_machine_plclssim, brand, pi_number, machine, operator)
@@ -724,14 +801,14 @@ async def epc_generation_func(data: epcGenerationList):
             conn = psycopg2.connect(**params)
             # print('insertData se pahle',data.insertData)
             for d in data.insertData:
-                await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order,d.fg_code, distinct_ean_data)
+                await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order, distinct_ean_data)
                 await asyncio.to_thread(update_machine, conn, brand, d.pi_number, d.ean_number, machine, d.operator, d.purch_order)
             if conn is not None:
                 conn.close()
-        return 'EPC Generated Successfully!!!'
+        return 'Allocated Generated Successfully!!!'
     
     # epc_data = [{'customer': brand, 'pi_number': d.pi_number, 'ean_number': d.ean_number, 'purch_order': d.purch_order, 'quantity': d.quantity, 'machine': d.machine, 'operator': d.operator} for d in data.insertData]
-    if machine not in ['PL', 'CLS', 'SIM', 'SIM2']:
+    if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
         await asyncio.to_thread(allocate_portal_printing, pi_number, machine)
         await asyncio.to_thread(update_local_start, pi_number) # update start printing date at order date tracker
     
@@ -742,7 +819,7 @@ async def epc_generation_func(data: epcGenerationList):
         pass
     else:
         exception_alert(f"EPCs not found for PI number {pi_number}, allocated on machine '{machine}' by operator '{operator}'.")
-        raise HTTPException(status_code=404, detail=f"EPC's not found for pi_number {pi_number}")
+        raise HTTPException(status_code=404, detail=f"EPC's not found for pi_number {pi_number},Pls wait...")
 
         # ordersCount = await asyncio.to_thread(get_orders_count, brand, pi_number)
         # updated_rows = await asyncio.to_thread(update_order_tbl_epc, brand, pi_number)
@@ -756,13 +833,13 @@ async def epc_generation_func(data: epcGenerationList):
         #     print('*'*15,'detailsCount_2: ', detailsCount,'*'*15)
         #     await asyncio.to_thread(update_not_allocated, brand, pi_number)
     
-    if machine in ['PL', 'CLS', 'SIM', 'SIM2']:
+    if machine in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
         # await asyncio.to_thread(update_order_status_plclssim, brand, pi_number, machine)
         conn = None
         params = config()
         conn = psycopg2.connect(**params)
         for d in data.insertData:
-            await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order,d.fg_code ,distinct_ean_data)
+            await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order, distinct_ean_data)
         if conn is not None:
             conn.close()
         await asyncio.to_thread(update_machine_plclssim, brand, pi_number, machine, operator)
@@ -771,7 +848,7 @@ async def epc_generation_func(data: epcGenerationList):
         params = config()
         conn = psycopg2.connect(**params)
         for d in data.insertData:
-            await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order,d.fg_code ,distinct_ean_data)
+            await asyncio.to_thread(update_order_status, conn, brand, d.pi_number, d.ean_number, d.machine, d.purch_order, distinct_ean_data)
             await asyncio.to_thread(update_machine, conn, brand, d.pi_number, d.ean_number, machine, d.operator, d.purch_order)
         if conn is not None:
             conn.close()
@@ -781,8 +858,10 @@ async def epc_generation_func(data: epcGenerationList):
     elif detailsCount > 0:
         end = time.time()
         print(end-start)
-        LOG_DETAILS = f'Generated EPCs For pi_number {pi_number} and Machine {machine} of quantity {qty} in {end-start}s'
-        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
+        order_id=get_order_id(pi_number)
+        # LOG_DETAILS = f'Generated EPCs For pi_number {pi_number} and Machine {machine} of quantity {qty} in {end-start}s'
+        # await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
+        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS,order_id)
         return 'EPC Generated Successfully!!!'
     else:
         for d in data.insertData:
@@ -793,7 +872,6 @@ async def epc_generation_func(data: epcGenerationList):
 # allocation for sb-walmart
 class epcGenerationData_SBWalmart(BaseModel):
     pi_number: str 
-    fg_code: int | str
     ean_number: str 
     purch_order: str 
     quantity: int | str
@@ -806,11 +884,11 @@ class epcGenerationData_SBWalmart(BaseModel):
 
 class epcGenerationList_SBWalmart(BaseModel):
     insertData: List[epcGenerationData_SBWalmart]  
+    offline_confirmed: Optional[bool] = False
 
 def convert_to_dict_logs_sb(epcGenerationData):
     return {
         'pi_number': epcGenerationData.pi_number,
-        'fg_code': epcGenerationData.fg_code,
         'ean_number': epcGenerationData.ean_number, 
         'purch_order': epcGenerationData.purch_order, 
         'quantity': epcGenerationData.quantity,
@@ -835,7 +913,9 @@ async def epc_generation_func(data: epcGenerationList_SBWalmart):
 
         # check order is Deleted
     order_count_check = check_isdeleted(pi_number) 
+    is_offline = False
     if order_count_check is None:
+         is_offline = True
          order_count_check=check_isdeleted_inorderdate(pi_number)
     if order_count_check == 1:
         raise HTTPException(status_code=404, detail=f"""{pi_number} is Deleted. Cannot Allocate""")
@@ -848,19 +928,35 @@ async def epc_generation_func(data: epcGenerationList_SBWalmart):
     # check if order on Hold
     order_count_check = check_isHold(pi_number)
     if order_count_check is None:
+         is_offline = True
          order_count_check=check_isHold_order_date_tracker(pi_number)
+         
+    if is_offline and not data.offline_confirmed:
+        LOG_DETAILS = f"unable to check in Portal we are check with our local DB for (IsDeleted OR IsHold) for {pi_number}"
+        order_id=get_order_id(pi_number)
+        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS,order_id)
+        raise HTTPException(status_code=400, detail="OFFLINE_WARNING: You are now offline.")
+        
     if order_count_check == 1:
         raise HTTPException(status_code=404, detail=f"""{pi_number} is on Hold. Cannot Allocate""")
-
+    
+    ean_number_list = [int(d.ean_number) for d in data.insertData]
+    # print('ean_number_list',ean_number_list)
+    local_order_qty = get_local_order_qty(brand, pi_number,machine,ean_number_list)
+    local_details_qty = get_local_details_qty(brand, pi_number,machine,ean_number_list)
+    # print('local_qty vs Details Qty',local_order_qty, local_details_qty)
+    if local_order_qty != local_details_qty:
+        raise HTTPException(status_code=404, detail=f"Quantity mismatch: PI quantity = {local_order_qty}, EPC count = {local_details_qty}.")
+    
     qty_data = [int(d.quantity) for d in data.insertData]
     qty = sum(qty_data)
     # print('Quantity: ', qty)
 
     LOG_DATA = [convert_to_dict_logs_sb(entry) for entry in data.insertData]
     LOG_DATA_JSON = json.dumps(LOG_DATA)
-    LOG_DETAILS = f'Generating EPCs For pi_number {pi_number} and Machine {machine} having input "{LOG_DATA_JSON}"'
+    LOG_DETAILS = f'allocated For pi_number {pi_number} and Machine {machine} having input "{LOG_DATA_JSON}"'
     # print(LOG_DETAILS)
-    await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
+    # await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
     
     # epc_data = [{'customer': brand, 'pi_number': d.pi_number, 'ean_number': d.ean_number, 'purch_order': d.purch_order, 'quantity': d.quantity, 'machine': d.machine, 'operator': d.operator} for d in data.insertData]
     await asyncio.to_thread(allocate_portal_printing, pi_number, machine) # update start printing date at portal
@@ -890,7 +986,7 @@ async def epc_generation_func(data: epcGenerationList_SBWalmart):
     # update status
     distinct_ean_data = await asyncio.to_thread(get_distinct_eanno, pi_number, machine) # get distinct ean from production plan
     for d in data.insertData:
-        await asyncio.to_thread(update_order_status_sb_walmart, brand, d.pi_number, d.ean_number, d.machine, d.purch_order, distinct_ean_data,d.fg_code)
+        await asyncio.to_thread(update_order_status_sb_walmart, brand, d.pi_number, d.ean_number, d.machine, d.purch_order, distinct_ean_data)
         await asyncio.to_thread(update_machine_sb_walmart, brand, d.pi_number, d.ean_number, machine, d.operator, d.purch_order, d.batch_no)
         
     if isinstance(detailsCount, str):
@@ -898,9 +994,12 @@ async def epc_generation_func(data: epcGenerationList_SBWalmart):
     elif detailsCount > 0:
         end = time.time()
         print(end-start)
-        LOG_DETAILS = f'Generated EPCs For pi_number {pi_number} and Machine {machine} of quantity {qty} in {end-start}s'
-        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
-        return 'EPC Generated Successfully!!!'
+        order_id=get_order_id(pi_number)
+        # LOG_DETAILS = f'Generated EPCs For pi_number {pi_number} and Machine {machine} of quantity {qty} in {end-start}s'
+        # await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS)
+        await asyncio.to_thread(save_log, f'{SOFTWARE}-{VERSION}', 'INFO', LOG_DETAILS,order_id)
+
+        return 'Allocated Generated Successfully!!!'
     else:
         for d in data.insertData:
             await asyncio.to_thread(update_order_status_failed, d.pi_number, d.ean_number, d.machine, d.purch_order, distinct_ean_data)                
@@ -1241,10 +1340,59 @@ async def  user_logout(username: str):
     else:
         raise HTTPException(status_code=404, detail="Something went wrong!!!")
     
+@app.post("/api/Printing_api/logs")
+async def logs(
+    software: str,
+    type: str,
+    details: str,
+    order_id: Optional[str] = None
+):
+    try:
+        # print('insert_data',software, type, details, order_id)
+        await asyncio.to_thread(save_log, software, type, details, order_id)
+        return {"message": "Log saved successfully!"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save log: {str(e)}")
 
-if __name__ == "__main__":
-    # uvicorn.run(app, port=5008)
-    uvicorn.run(app, host='0.0.0.0', port=5009)
-    # uvicorn.run(app, host='0.0.0.0', port=5020)
+@app.post("/api/Printing_API/insert_fgcode")
+async def insert_fgcode(data:List[FGCodeRequest]):
+    try:
+        for item in data:
+            insert_fg_code(item)
+        return {"status": "success", "detail": "FG Code(s) inserted successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to insert FG code: {str(e)}")
+
+@app.get("/app/printing_api/Get_fg_code")
+async def get_fg_code(pi_number: str):
+    # print('pi_number',pi_number)
+    try:
+        fg_code = await asyncio.to_thread(Get_fg_code, pi_number)
+        return {"fg_code": fg_code or ""}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to get fg code: {str(e)}")
     
+@app.get("/app/printing_api/get_batch_qty")
+async def get_batch_qty(pi_number: str,machine:str):
+    brand_pi = pi_number.split('20')
+    brand = brand_pi[0]
+    # print(brand)
+    # print('pi_number',pi_number,'machine',machine)
+    try:
+        batch_qty = await asyncio.to_thread(Get_Batch_Qty, brand, pi_number, machine)
+        return {"batch_qty": batch_qty or ""}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to get batch_quantity: {str(e)}")
+    
+# @app.get("/app/printing_api/Get_allocated_count")
+# async def allocated_count(machine: str):
+#     print('machine',machine)
+#     try:
+#         allocated_count = await asyncio.to_thread(allocated_count, machine)
+#         return allocated_count
+#     except Exception as e:
+#         raise HTTPException(status_code=500, detail=f"Failed to get allocated count: {str(e)}")
+    
+if __name__ == "__main__":
+    uvicorn.run(app, host='0.0.0.0', port=5009)
     

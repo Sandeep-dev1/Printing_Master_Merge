@@ -21,6 +21,8 @@ const Novex = () => {
     const [selectedShift, setselectedShift] = useState("ALL");
     const [SelectedFIleType, setSelectedFIleType] = useState('');
     const [isSplitValue, setIsSplitValue] = useState('false');
+    const [KILLPWD, setKILLPWD] = useState('');
+    const [LOCKBITS, setLOCKBITS] = useState('256');
     const [XmlFile, setXmlFile] = useState('')
     const [userName, setUserName] = useState('');
     const [UserFirstName, setUserFirstName] = useState('');
@@ -282,15 +284,22 @@ const Novex = () => {
     const handleGenerated = async () => {
         setShowLoaderForFile(true);
         try {
-            console.log('fileOutputType', SelectedFIleType,'| is_splitvalues',isSplitValue)
+            console.log('fileOutputType', SelectedFIleType, '| is_splitvalues', isSplitValue)
+
+            const payload = {
+                "pi_number": selectedItem,
+                "file_output_type": SelectedFIleType,
+                "machine": MachineNO,
+                "is_split": isSplitValue
+            };
+
+            if (selectedItem.startsWith('RL')) {
+                payload.lockbit = LOCKBITS;
+                payload.killPwd = KILLPWD;
+            }
 
             const response = await axios.post(`${FileGeneration}/api/Printing_API/file_generation`,
-                {
-                    "pi_number": selectedItem,
-                    "file_output_type": SelectedFIleType,
-                    "machine": MachineNO,
-                    "is_split": isSplitValue
-                },
+                payload,
                 {
                     headers: {
                         'Content-Type': 'application/json',
@@ -646,7 +655,7 @@ const Novex = () => {
         console.log("percentageDiffinlog", percentageDiff)
         try {
             const LogInsertResponse = await axios.post(
-                `${LogInsert}/api/log_insert/?software=PrintingMaster&type=Force Updated&details=${UserFirstName} has Force Updated ${JSON.stringify(forceUpdateData)} Differences ${diff} Qty.`,
+                `${Server}/app/Printing_api/logs?software=PrintingMaster&type=Force Updated&details=${UserFirstName} has Force Updated ${JSON.stringify(forceUpdateData)} Differences ${diff} Qty.`,
                 { headers: { 'Content-Type': 'application/json' } }
             );
             console.log('LogInsertResponse', LogInsertResponse.data.message);
@@ -824,7 +833,7 @@ const Novex = () => {
                 </>
             );
         }
-        if (selectedItem.startsWith('SN') || selectedItem.startsWith('FP') || selectedItem.startsWith('CG') || selectedItem.startsWith('IH') || selectedItem.startsWith('GC') || selectedItem.startsWith('SH') || selectedItem.startsWith('MN') || selectedItem.startsWith('CL')) {
+        if (selectedItem.startsWith('SN') || selectedItem.startsWith('FP') || selectedItem.startsWith('CG') || selectedItem.startsWith('IH') || selectedItem.startsWith('GC') || selectedItem.startsWith('SH') || selectedItem.startsWith('MN') || selectedItem.startsWith('CL') || selectedItem.startsWith('RR') || selectedItem.startsWith('RL') || selectedItem.startsWith('HT') || selectedItem.startsWith('BR') || selectedItem.startsWith('TG')) {
             return (
                 <>
                     <option value="">Select File Type</option>
@@ -960,6 +969,11 @@ const Novex = () => {
                             <option value="SH">Sheridan</option>
                             <option value="MN">MANACA</option>
                             <option value="CL">Continuity Label</option>
+                            <option value="RR">Rare Rabbit</option>
+                            <option value="RL">Reliance Trends</option>
+                            <option value="HT">Hartex</option>
+                            <option value="BR">The Bear House</option>
+                            <option value="TG">Tiny Girl</option>
 
                         </select>
                     </div>
@@ -1028,6 +1042,17 @@ const Novex = () => {
                                                 <option value="true">Yes</option>
                                                 <option value="false">No</option>
                                             </select>
+                                        </div>
+                                    )
+                                )}
+
+                                {SelectedFIleType && (
+                                    (selectedItem.startsWith('RL')) && (
+                                        <div className="Pcs_Container_Grid_PI_details_fileType_is_logbit_killpwd">
+                                            <label>Enter the KILLPWD</label>
+                                            <input type="text" value={KILLPWD} onChange={(e) => setKILLPWD(e.target.value)} />
+                                            <label>Enter the LOCKBITS</label>
+                                            <input type="text" value={LOCKBITS} onChange={(e) => setLOCKBITS(e.target.value)} />
                                         </div>
                                     )
                                 )}

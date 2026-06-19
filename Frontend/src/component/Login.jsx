@@ -44,9 +44,15 @@ function Login() {
             });
 
             if (response.data.token_type === "bearer") {
-                Cookies.set('userData', JSON.stringify(response.data), { expires: 2, path: '' });
-                toast.success('Login successful!');
-                navigate('/Home');
+                if (response.data.user_role == "admin") {
+                    toast.info('You are not an operator. Please log in using an operator ID.')
+                    navigate('/')
+                }
+                else {
+                    Cookies.set('userData', JSON.stringify(response.data), { expires: 2, path: '' });
+                    toast.success('Login successful!');
+                    navigate('/Home');
+                }
             }
         } catch (error) {
             toast.error(error?.response?.data?.detail || 'An error occurred during login.');
@@ -59,7 +65,7 @@ function Login() {
             <MDBRow className='d-flex justify-content-center align-items-center h-100 flex-column fade-in pt-5'>
                 <img style={{ width: "270px" }} src={logo} alt='TagID Logo' />
                 <MDBCol col='12' >
-                    <MDBCard className='text-black my-5 mx-auto animated-card' style={{ borderRadius: '2rem', maxWidth: '450px' }}>
+                    <MDBCard className='text-black my-5 mx-auto animated-card' style={{ borderRadius: '3rem', maxWidth: '450px' }}>
                         <MDBCardBody className='p-5 d-flex flex-column align-items-center mx-auto w-100'>
                             <div className='d-flex flex-row mb-4'>
                                 <h3 className="fw-bold text-uppercase" style={{ color: "#0892d0" }}>Log</h3>
@@ -70,7 +76,7 @@ function Login() {
                                     <MDBIcon fas icon="user" />
                                 </span>
                                 <MDBInput
-                                    label='Username' 
+                                    label='Username'
                                     type='text'
                                     size="lg"
                                     value={UserName}
