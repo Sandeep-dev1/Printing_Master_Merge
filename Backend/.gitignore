@@ -1,3 +1,5 @@
 database_portal.ini
 database_tagid.ini
 database.ini
+dist
+my_venv

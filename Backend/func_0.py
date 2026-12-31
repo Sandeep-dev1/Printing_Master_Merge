@@ -174,10 +174,16 @@ def allocate_portal_printing(pi_number, printingCode):
     else:
         pass
 
-def update_local_start(pi_number):
+def update_local_start(pi_number, factory_location=None):
     current_date = datetime.now().strftime("%Y-%m-%d")     
     orderID = get_order_id(pi_number)       
-    sql = f"""UPDATE order_date_tracker SET printing_start_date='{current_date}', qc_start_date='{current_date}' WHERE order_id='{orderID}' AND printing_start_date ISNULL"""
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""UPDATE order_date_tracker SET printing_start_date='{current_date}', qc_start_date='{current_date}' WHERE order_id='{orderID}' AND printing_start_date ISNULL{loc_cond}"""
     # print(sql)
     conn = None
     updated_rows = 0
@@ -197,10 +203,16 @@ def update_local_start(pi_number):
             conn.close()
 
 
-def update_local_completed(pi_number):
+def update_local_completed(pi_number, factory_location=None):
     current_date = datetime.now().strftime("%Y-%m-%d")   
     orderID = get_order_id(pi_number)        
-    sql = f"""UPDATE order_date_tracker SET printing_done_date='{current_date}', qc_done_date='{current_date}' WHERE order_id='{orderID}'""" 
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""UPDATE order_date_tracker SET printing_done_date='{current_date}', qc_done_date='{current_date}' WHERE order_id='{orderID}'{loc_cond}""" 
     # print(sql)
     conn = None
     updated_rows = 0

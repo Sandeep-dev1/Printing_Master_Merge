@@ -61,6 +61,7 @@ const Home = () => {
   const [userLastName, setuserLastName] = useState("");
   const [UserRole, setUserRole] = useState("");
   const [MachineNO, setMachineNO] = useState("");
+  const [FactoryLocation, setFactoryLocation] = useState("");
   const [piDetails, setPiDetails] = useState([]);
   const [selectedRows, setSelectedRows] = useState(new Set());
   const [isSelectAllChecked, setIsSelectAllChecked] = useState(false);
@@ -191,6 +192,7 @@ const Home = () => {
       setMachineNO(userData.user_info);
       setUserName(userData.username);
       setUserRole(userData.user_role);
+      setFactoryLocation(userData.factory_location || "Head Office");
     }
 
     startCountdown();
@@ -228,9 +230,12 @@ const Home = () => {
         setshowLoaderforpigrid(true);
 
         try {
-          const response = await axios.get(
-            `${Server}/api/Printing_API/getPINumber?machine=${MachineNO}`
-          );
+          const cookieData = Cookies.get('userData') ? JSON.parse(Cookies.get('userData')) : null;
+          const loc = (cookieData && cookieData.factory_location) || FactoryLocation;
+          const url = loc
+            ? `${Server}/api/Printing_API/getPINumber?machine=${MachineNO}&factory_location=${encodeURIComponent(loc)}`
+            : `${Server}/api/Printing_API/getPINumber?machine=${MachineNO}`;
+          const response = await axios.get(url);
           const piData = response.data;
           const toPrintPI =
             piData.find((item) => item.status === "To-Print")?.pi_number ||
@@ -732,12 +737,23 @@ const Home = () => {
 
       console.log('passaspurchorder', passaspurchorder)
 
+      const fgCodes = Array.from(selectedRows).map((index) => {
+        const detail = piDetails[index];
+        const matchingRow = rows.find(r =>
+          r.ean_number === detail.article_number &&
+          (r.purchorder === (detail.purchorder || detail.category2 || detail.po_number || ""))
+        );
+        const userFg = matchingRow ? matchingRow.fg_code : "";
+        return `${InlayCode || ''}${userFg}`;
+      });
+
       const selectedData = {
         pi_number: selectedItem || "",
         ean_number: eanNumbers,
         purch_order: passaspurchorder,
         machine: MachineNO || "",
         force_update: 'NO',
+        fg_code: fgCodes,
       };
 
 
@@ -1498,6 +1514,9 @@ const Home = () => {
               <option value="ZL">Zeel</option>
               <option value="BR">The Bear House</option>
               <option value="TG">Tiny Girl</option>
+              <option value="TS">Techno Sport</option>
+              <option value="MF">Max Fashions</option>
+              <option value="AR">Aramya</option>
 
             </select>
           </div>
@@ -1510,8 +1529,11 @@ const Home = () => {
               <option value="Third">Third</option>
             </select>
           </div>
-          <div className="Container_Header_machine_no">
+          <div className="Container_Header_machine_no" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <h6>Machine No-{MachineNO}</h6>
+          </div>
+          <div className="Container_Header_machine_no" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <h6>Location-{FactoryLocation || 'Head Office'}</h6>
           </div>
           <div className="Container_Header_Username">
             {/* <CgProfile color="rgb(57, 112, 231)" size={30} /> */}

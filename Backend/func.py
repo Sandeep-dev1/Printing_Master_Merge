@@ -17,14 +17,14 @@ orders_Dict = {'TT': 'tbltatatagidorder', 'SU': 'styleu_tagit_orders', 'CC': 'tb
                'NV': 'tbl_navneet_tagid_order', 'WEL': 'welspun_tagid_orders', 'HP': 'tbl_hindustan_pencil_tagid_order', 'BHG': 'tbl_bhg_tagid_order', 
                 'ALOK': 'tbl_alok_tagid_order', 'TRI': 'trident_tagid_orders', 'BH': 'tbl_bighello_tagid_order', 'CP_AV': 'tbl_continuity_printer_tagid_order', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order', 'CP_OZ': 'tbl_continuity_printer_tagid_order', 'ZE': 'tbl_zecode_tagid_order',
-                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order','FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order','RR':'tbl_rare_rabbit_tagid_order','RL':'tbl_reliance_tagid_order','HT':'tbl_hartex_tagid_order','ZL':'tbl_zeel_tagid_order','BR':'tbl_bear_house_tagid_order','TG':'tbl_tiny_girl_tagid_order'}
+                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order','FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order','RR':'tbl_rare_rabbit_tagid_order','RL':'tbl_reliance_tagid_order','HT':'tbl_hartex_tagid_order','ZL':'tbl_zeel_tagid_order','BR':'tbl_bear_house_tagid_order','TG':'tbl_tiny_girl_tagid_order','TS':'tbl_technosport_tagid_order','MF':'tbl_maxfashions_tagid_order','AR':'tbl_aramya_tagid_order'}
                 
 orders_Details_Dict = {'CC': 'tbl_crimson_tagid_order_details', 'TT': 'tbltatatagidorderdetails', 'SU': 'styleu_ean_details_mas', 'ME': 'tbl_metro_tagid_order_details',
                 'BH': 'tbl_bighello_tagid_order_details', 'WEL': 'welspun_tagid_orders_details', 'TRI': 'trident_tagid_orders_details', 'ALOK': 'tbl_alok_tagid_order_details', 
                 'HP': 'tbl_hindustan_pencil_tagid_order_details', 'BL': 'tbl_blazo_tagid_order_details', 'NV': 'tbl_navneet_tagid_order_details', 
                 'BHG': 'tbl_bhg_tagid_order_details', 'ZE': 'tbl_zecode_tagid_order_details', 'CP_AV': 'tbl_continuity_printer_tagid_order_details', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order_details', 'CP_OZ': 'tbl_continuity_printer_tagid_order_details',
-                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details','RR':'tbl_rare_rabbit_tagid_order_details','RL':'tbl_reliance_tagid_order_details','HT':'tbl_hartex_tagid_order_details','ZL':'tbl_zeel_tagid_order_details','BR':'tbl_bear_house_tagid_order_details','TG':'tbl_tiny_girl_tagid_order_details'}
+                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details','RR':'tbl_rare_rabbit_tagid_order_details','RL':'tbl_reliance_tagid_order_details','HT':'tbl_hartex_tagid_order_details','ZL':'tbl_zeel_tagid_order_details','BR':'tbl_bear_house_tagid_order_details','TG':'tbl_tiny_girl_tagid_order_details','TS':'tbl_technosport_tagid_order_details','MF':'tbl_maxfashions_tagid_order_details','AR':'tbl_aramya_tagid_order_details'}
 # error handling
 def PrintException():
     exc_type, exc_obj, tb = sys.exc_info()
@@ -189,10 +189,16 @@ def allocate_portal_printing(pi_number, printingCode):
          if conn is not None:
             conn.close()
 
-def update_local_start(pi_number):
+def update_local_start(pi_number, factory_location=None):
     current_date = datetime.now().strftime("%Y-%m-%d")     
     # orderID = get_order_id(pi_number)       
-    sql = f"""UPDATE order_date_tracker SET printing_start_date='{current_date}', qc_start_date='{current_date}' WHERE pi_number='{pi_number}' AND printing_start_date ISNULL"""
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""UPDATE order_date_tracker SET printing_start_date='{current_date}', qc_start_date='{current_date}' WHERE pi_number='{pi_number}' AND printing_start_date ISNULL{loc_cond}"""
     # print(sql)
     conn = None
     updated_rows = 0
@@ -212,10 +218,16 @@ def update_local_start(pi_number):
             conn.close()
 
 
-def update_local_completed(pi_number):
+def update_local_completed(pi_number, factory_location=None):
     current_date = datetime.now().strftime("%Y-%m-%d")   
     # orderID = get_order_id(pi_number)        
-    sql = f"""UPDATE order_date_tracker SET printing_done_date='{current_date}', qc_done_date='{current_date}' WHERE pi_number='{pi_number}'""" 
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""UPDATE order_date_tracker SET printing_done_date='{current_date}', qc_done_date='{current_date}' WHERE pi_number='{pi_number}'{loc_cond}""" 
     # print(sql)
     conn = None
     updated_rows = 0
@@ -336,9 +348,15 @@ def check_isdeleted(pi_number):
         if conn is not None:
             conn.close()
 
-def check_isdeleted_inorderdate(pi_number):
+def check_isdeleted_inorderdate(pi_number, factory_location=None):
     orderID = get_order_id(pi_number) 
-    sql = f"""SELECT COUNT(*) FROM public.order_date_tracker WHERE order_id='{orderID}' AND (status_id='11' OR deleted_at IS NOT NULL)"""
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""SELECT COUNT(*) FROM public.order_date_tracker WHERE order_id='{orderID}' AND (status_id='11' OR deleted_at IS NOT NULL){loc_cond}"""
     # print('LOCAL',sql)
     conn = None
     try:
@@ -376,9 +394,15 @@ def check_isHold(pi_number):
         if conn is not None:
             conn.close()
 
-def check_isHold_order_date_tracker(pi_number):
+def check_isHold_order_date_tracker(pi_number, factory_location=None):
     orderID = get_order_id(pi_number) 
-    sql = f"""SELECT COUNT(*) FROM order_date_tracker WHERE order_id='{orderID}' AND status_id='15'"""
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""SELECT COUNT(*) FROM order_date_tracker WHERE order_id='{orderID}' AND status_id='15'{loc_cond}"""
     print(sql)
     conn = None
     try:
@@ -397,9 +421,15 @@ def check_isHold_order_date_tracker(pi_number):
             conn.close()
 
 
-def Get_fg_code(pi_number):
+def Get_fg_code(pi_number, factory_location=None):
     orderID = get_order_id(pi_number) 
-    sql = f"""SELECT DISTINCT f.fg_code FROM public.order_date_tracker o JOIN fg_codes f ON o.company_id = f.company_id AND o.order_product_type = f.order_product_type WHERE o.order_id = '{orderID}'"""
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (o.factory_location = 'Head Office' OR o.factory_location IS NULL)"
+        else:
+            loc_cond = f" AND o.factory_location = '{factory_location}'"
+    sql = f"""SELECT DISTINCT f.fg_code FROM public.order_date_tracker o JOIN fg_codes f ON o.company_id = f.company_id AND o.order_product_type = f.order_product_type WHERE o.order_id = '{orderID}'{loc_cond}"""
     # print(sql)
     conn = None
     try:
@@ -417,8 +447,14 @@ def Get_fg_code(pi_number):
         if conn is not None:
             conn.close()
 
-def allocated_count(machine): 
-    sql = f"""SELECT COUNT(*) FROM production_plan WHERE order_status='To-Print' AND status='ACTIVE' AND planned_machine='{machine}' AND  pi_number NOT LIKE '%_RP%' AND pi_number NOT LIKE '%_SAMPLE%' AND pi_number NOT LIKE '%_EXT%'"""
+def allocated_count(machine, factory_location=None): 
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    sql = f"""SELECT COUNT(*) FROM production_plan WHERE order_status='To-Print' AND status='ACTIVE' AND planned_machine='{machine}' AND  pi_number NOT LIKE '%_RP%' AND pi_number NOT LIKE '%_SAMPLE%' AND pi_number NOT LIKE '%_EXT%'{loc_cond}"""
     print(sql)
     conn = None
     try:
@@ -440,13 +476,13 @@ def get_local_order_qty(brand, pi_number,machine, ean_number_list):
     tbl_orders = orders_Dict.get(brand)
     ean_number = ",".join(f"'{x}'" for x in ean_number_list)
     if brand in ['SU', 'WEL', 'TRI', 'TT']:
-        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
+        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM', 'Sim200-BD']:
             # query = f"SELECT COALESCE(SUM(CAST(quantity AS integer)), 0) FROM {tbl_orders} WHERE pi_number = '{pi_number}' AND status = 'To-be-Printed' AND ean_number IN ({ean_number})"
             query = f"SELECT COALESCE(SUM(CAST(quantity AS integer)), 0) FROM {tbl_orders} WHERE pi_number = '{pi_number}' AND ean_number IN ({ean_number})"
         else:
             query = f"SELECT COALESCE(SUM(CAST(quantity AS integer)), 0) FROM {tbl_orders} WHERE pi_number = '{pi_number}' AND status = 'To-be-Printed'"
     else:
-        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
+        if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM', 'Sim200-BD']:
             # query = f"SELECT COALESCE(SUM(CAST(po_tot_qty AS integer)), 0) FROM {tbl_orders} WHERE pi_number = '{pi_number}' AND status = 'To-be-Printed' AND ean_number IN ({ean_number})"
             query = f"SELECT COALESCE(SUM(CAST(po_tot_qty AS integer)), 0) FROM {tbl_orders} WHERE pi_number = '{pi_number}' AND ean_number IN ({ean_number})"
         else:
@@ -474,7 +510,7 @@ def get_local_order_qty(brand, pi_number,machine, ean_number_list):
 def get_local_details_qty(brand, pi_number,machine,ean_number_list):
     tbl_details = orders_Details_Dict.get(brand)
     ean_number= ",".join(f"'{x}'" for x in ean_number_list)
-    if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
+    if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM', 'Sim200-BD']:
         # query = f"SELECT COUNT(*) FROM {tbl_details} WHERE pi_number = '{pi_number}' AND status = 'To-Print' AND ean_number IN ({ean_number})"
         query = f"SELECT COUNT(*) FROM {tbl_details} WHERE pi_number = '{pi_number}' AND ean_number IN ({ean_number})"
     else:

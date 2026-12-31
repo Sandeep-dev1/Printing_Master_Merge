@@ -33,27 +33,27 @@ def PrintException():
 # brand_prefix_dict = {'2': 'TT', '3': 'SU', '4': 'CC', '6': 'HP', '7': 'BH', '8': 'BL', '9': 'NV', '10': 'WEL', '13': 'ALOK', '17': 'TRI', '18': 'BHG'}
 brand_dict = {'Tata Trent': 'TT', 'Style Union': 'SU', 'Crimsoune Club': 'CC', 'Hindustan Pencil': 'HP', 'Big Hello': 'BH', 'Blazo': 'BL', 'Navneet': 'NV', 
               'Welspun': 'WEL', 'Alok': 'ALOK', 'Trident': 'TRI', 'BHG': 'BHG', 'Zecode': 'ZE', 'Ozarck': 'CP_OZ', 'Bramha': 'CP_BRAHMA', 'Avia': 'CP_AV', 
-              'Metro': 'ME', 'Go Colors': 'GC', 'IHOME': 'IH','Creative Garments':'CG','Focus Prints':'FP','SN':'Snitch'}
+              'Metro': 'ME', 'Go Colors': 'GC', 'IHOME': 'IH','Creative Garments':'CG','Focus Prints':'FP','Snitch':'SN','Sheridan':'SH','Manaca':'MN','CP_LABEL':'CL', 'Rare Rabbit':'RR','Retailer Reliance Trends':'RL','Hartex':'HT','Zeel':'ZL','The Bear House':'BR','Tiny Girl':'TG','Technosport':'TS','Max Fashions':'MF','Aramya':'AR'}
 
 orders_Dict = {'TT': 'tbltatatagidorder', 'SU': 'styleu_tagit_orders', 'CC': 'tbl_crimson_tagid_order', 'BL': 'tbl_blazo_tagid_order', 'ME': 'tbl_metro_tagid_order',
                'NV': 'tbl_navneet_tagid_order', 'WEL': 'welspun_tagid_orders', 'HP': 'tbl_hindustan_pencil_tagid_order', 'BHG': 'tbl_bhg_tagid_order', 
                 'ALOK': 'tbl_alok_tagid_order', 'TRI': 'trident_tagid_orders', 'BH': 'tbl_bighello_tagid_order', 'CP_AV': 'tbl_continuity_printer_tagid_order', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order', 'CP_OZ': 'tbl_continuity_printer_tagid_order', 'ZE': 'tbl_zecode_tagid_order',
-                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order', 'FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order'}
+                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order', 'FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order','RR':'tbl_rare_rabbit_tagid_order','RL':'tbl_reliance_tagid_order','HT':'tbl_hartex_tagid_order','ZL':'tbl_zeel_tagid_order','BR':'tbl_bear_house_tagid_order','TG':'tbl_tiny_girl_tagid_order','TS':'tbl_technosport_tagid_order','MF':'tbl_maxfashions_tagid_order','AR':'tbl_aramya_tagid_order'}
 
 orders_Details_Dict = {'CC': 'tbl_crimson_tagid_order_details', 'TT': 'tbltatatagidorderdetails', 'SU': 'styleu_ean_details_mas', 'ME': 'tbl_metro_tagid_order_details',
                 'BH': 'tbl_bighello_tagid_order_details', 'WEL': 'welspun_tagid_orders_details', 'TRI': 'trident_tagid_orders_details', 'ALOK': 'tbl_alok_tagid_order_details', 
                 'HP': 'tbl_hindustan_pencil_tagid_order_details', 'BL': 'tbl_blazo_tagid_order_details', 'NV': 'tbl_navneet_tagid_order_details', 
                 'BHG': 'tbl_bhg_tagid_order_details', 'ZE': 'tbl_zecode_tagid_order_details', 'CP_AV': 'tbl_continuity_printer_tagid_order_details', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order_details', 'CP_OZ': 'tbl_continuity_printer_tagid_order_details',
-                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details'}
+                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details','RR':'tbl_rare_rabbit_tagid_order_details','RL':'tbl_reliance_tagid_order_details','HT':'tbl_hartex_tagid_order_details','ZL':'tbl_zeel_tagid_order_details','BR':'tbl_bear_house_tagid_order_details','TG':'tbl_tiny_girl_tagid_order_details','TS':'tbl_technosport_tagid_order_details','MF':'tbl_maxfashions_tagid_order_details','AR':'tbl_aramya_tagid_order_details'}
 
 brand_prefix_dict = {'2': 'TT', '3': 'SU', '4': 'CC', '5': 'SILA', '6': 'HP', '7': 'BH', '8': 'BL', '9': 'NV', '10': 'WEL', '13': 'ALOK', '14': 'CP_AV', 
-                        '15': 'CP_BRAHMA', '16': 'CP_OZ', '17': 'TRI', '18': 'BHG', '19': 'ME', '20': 'ZE', '21':'GC', '22':'IH','23':'CG','25':'FP','24':'SN'}
+                        '15': 'CP_BRAHMA', '16': 'CP_OZ', '17': 'TRI', '18': 'BHG', '19': 'ME', '20': 'ZE', '21':'GC', '22':'IH','23':'CG','25':'FP','24':'SN','27':'SH','28':'MN','26':'CL','29':'RR','30':'RL','31':'HT','32':'ZL','33':'BR','34':'TG','35':'TS','36':'MF','38':'AR'}
 
 brand_folderNames = {'TT': 'TATA', 'SU': 'Style Union', 'CC': 'Crimson Club', 'BH': 'Big Hello', 'BL': 'BLAZO', 'ALOK': 'ALOK-INDUSTRIES', 'BHG': 'BHG', 
                      'HP': 'HINDUSTAN PENCIL', 'NV': 'NAVNEET', 'TRI': 'TRIDENT', 'WEL': 'WELSPUN', 'ZE': 'ZECODE', 'SILA': 'SILA', 'CP_AV': 'AVIA', 'CP_BRAHMA': 'BRAHMA', 
-                     'CP_OZ': 'OZARCK', 'ME': 'METRO', 'GC': 'Go Colours', 'IH': 'IHome','CG':'Creative Garments','FP':'Focus Prints','SN':'Snitch'}
+                     'CP_OZ': 'OZARCK', 'ME': 'METRO', 'GC': 'Go Colours', 'IH': 'IHome','CG':'Creative Garments','FP':'Focus Prints','SN':'Snitch','SH':'Sheridan','MN':'MANACA','CP_LABEL':'Continuity Label','RR': 'Rare Rabbit','RL':'Retailer Reliance Trends','HT':'Hartex','ZL':'Zeel','BR':'Bear House','TG':'Tiny Girl','TS':'Technosport','MF':'Max Fashions','AR':'Aramya'}
 
 mths_dict = {'JAN': 'January', 'FEB': 'Febuary', 'MAR': 'March', 'APR': 'April', 'MAY': 'May', 'JUN': 'June', 'JUL': 'July', 'AUG': 'August', 'SEP': 'Sepember', 'OCT': 'October', 'NOV': 'November', 'DEC': 'December'}
 
@@ -255,16 +255,23 @@ def update_machine_sb_walmart(customer, pi_no, ean_no, machine, operator, purch_
         if conn is not None:
             conn.close() 
 
-def update_orders_tbl_sb_walmart(brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder):
+def update_orders_tbl_sb_walmart(brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder, fg_code=None):
+    if isinstance(fg_code, list):
+        fg_code = fg_code[0] if len(fg_code) > 0 else None
+    if fg_code == "" or fg_code == "None":
+        fg_code = None
+
+    fg_clause = f", production_fg_code='{fg_code}'" if fg_code else ""
+
     updated_rows = 0
     if brand in ['WEL']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND so_no IN ({purchorder}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND so_no IN ({purchorder}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
     elif brand in ['TRI']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND stock_segment IN ({purchorder}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND stock_segment IN ({purchorder}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
     elif brand in ['TT']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND purchorder IN ({purchorder}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND purchorder IN ({purchorder}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
     elif brand in ['HP', 'NV']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}' AND operator IS NOT NULL"""
                
     # print(query_orders)
     conn = None

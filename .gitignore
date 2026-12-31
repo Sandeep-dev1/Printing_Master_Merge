@@ -1,0 +1,8 @@
+node_modules/
+my_venv/
+my_env/
+__pycache__/
+*.pyc
+database_portal.ini
+database_tagid.ini
+database.ini

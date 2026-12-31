@@ -31,27 +31,27 @@ def PrintException():
 # brand_prefix_dict = {'2': 'TT', '3': 'SU', '4': 'CC', '6': 'HP', '7': 'BH', '8': 'BL', '9': 'NV', '10': 'WEL', '13': 'ALOK', '17': 'TRI', '18': 'BHG'}
 brand_dict = {'Tata Trent': 'TT', 'Style Union': 'SU', 'Crimsoune Club': 'CC', 'Hindustan Pencil': 'HP', 'Big Hello': 'BH', 'Blazo': 'BL', 'Navneet': 'NV', 
               'Welspun': 'WEL', 'Alok': 'ALOK', 'Trident': 'TRI', 'BHG': 'BHG', 'Zecode': 'ZE', 'Ozarck': 'CP_OZ', 'Bramha': 'CP_BRAHMA', 'Avia': 'CP_AV', 
-              'Metro': 'ME', 'Go Colors': 'GC', 'IHOME': 'IH','Creative Garments':'CG','Focus Prints':'FP','Snitch':'SN','Sheridan':'SH','Manaca':'MN','CP_LABEL':'CL', 'Rare Rabbit':'RR','Retailer Reliance Trends':'RL','Hartex':'HT','Zeel':'ZL','The Bear House':'BR','Tiny Girl':'TG'}
+              'Metro': 'ME', 'Go Colors': 'GC', 'IHOME': 'IH','Creative Garments':'CG','Focus Prints':'FP','Snitch':'SN','Sheridan':'SH','Manaca':'MN','CP_LABEL':'CL', 'Rare Rabbit':'RR','Retailer Reliance Trends':'RL','Hartex':'HT','Zeel':'ZL','The Bear House':'BR','Tiny Girl':'TG','Technosport':'TS','Max Fashions':'MF','Aramya':'AR'}
 
 orders_Dict = {'TT': 'tbltatatagidorder', 'SU': 'styleu_tagit_orders', 'CC': 'tbl_crimson_tagid_order', 'BL': 'tbl_blazo_tagid_order', 'ME': 'tbl_metro_tagid_order',
                'NV': 'tbl_navneet_tagid_order', 'WEL': 'welspun_tagid_orders', 'HP': 'tbl_hindustan_pencil_tagid_order', 'BHG': 'tbl_bhg_tagid_order', 
                 'ALOK': 'tbl_alok_tagid_order', 'TRI': 'trident_tagid_orders', 'BH': 'tbl_bighello_tagid_order', 'CP_AV': 'tbl_continuity_printer_tagid_order', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order', 'CP_OZ': 'tbl_continuity_printer_tagid_order', 'ZE': 'tbl_zecode_tagid_order',
-                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order', 'FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order','RR':'tbl_rare_rabbit_tagid_order','RL':'tbl_reliance_tagid_order','HT':'tbl_hartex_tagid_order','ZL':'tbl_zeel_tagid_order','BR':'tbl_bear_house_tagid_order','TG':'tbl_tiny_girl_tagid_order'}
+                'GC': 'tbl_go_green_tagid_order', 'IH': 'tbl_ihome_tagid_order','CG':'tbl_creative_garments_tagid_order', 'FP': 'tbl_focus_prints_tagid_order','SN':'tbl_snitch_tagid_order','SH':'tbl_sheridan_tagid_order','MN':'tbl_manaca_tagid_order','CL':'tbl_continuity_label_tagid_order','RR':'tbl_rare_rabbit_tagid_order','RL':'tbl_reliance_tagid_order','HT':'tbl_hartex_tagid_order','ZL':'tbl_zeel_tagid_order','BR':'tbl_bear_house_tagid_order','TG':'tbl_tiny_girl_tagid_order','TS':'tbl_technosport_tagid_order','MF':'tbl_maxfashions_tagid_order','AR':'tbl_aramya_tagid_order'}
 
 orders_Details_Dict = {'CC': 'tbl_crimson_tagid_order_details', 'TT': 'tbltatatagidorderdetails', 'SU': 'styleu_ean_details_mas', 'ME': 'tbl_metro_tagid_order_details',
                 'BH': 'tbl_bighello_tagid_order_details', 'WEL': 'welspun_tagid_orders_details', 'TRI': 'trident_tagid_orders_details', 'ALOK': 'tbl_alok_tagid_order_details', 
                 'HP': 'tbl_hindustan_pencil_tagid_order_details', 'BL': 'tbl_blazo_tagid_order_details', 'NV': 'tbl_navneet_tagid_order_details', 
                 'BHG': 'tbl_bhg_tagid_order_details', 'ZE': 'tbl_zecode_tagid_order_details', 'CP_AV': 'tbl_continuity_printer_tagid_order_details', 
                 'CP_BRAHMA': 'tbl_continuity_printer_tagid_order_details', 'CP_OZ': 'tbl_continuity_printer_tagid_order_details',
-                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details','RR':'tbl_rare_rabbit_tagid_order_details','RL':'tbl_reliance_tagid_order_details','HT':'tbl_hartex_tagid_order_details','ZL':'tbl_zeel_tagid_order_details','BR':'tbl_bear_house_tagid_order_details','TG':'tbl_tiny_girl_tagid_order_details'}
+                'GC': 'tbl_go_green_tagid_order_details', 'IH': 'tbl_ihome_tagid_order_details','CG':'tbl_creative_garments_tagid_order_details','FP':'tbl_focus_prints_tagid_order_details','SN':'tbl_snitch_tagid_order_details','SH':'tbl_sheridan_tagid_order_details','MN':'tbl_manaca_tagid_order_details','CL':'tbl_continuity_label_tagid_order_details','RR':'tbl_rare_rabbit_tagid_order_details','RL':'tbl_reliance_tagid_order_details','HT':'tbl_hartex_tagid_order_details','ZL':'tbl_zeel_tagid_order_details','BR':'tbl_bear_house_tagid_order_details','TG':'tbl_tiny_girl_tagid_order_details','TS':'tbl_technosport_tagid_order_details','MF':'tbl_maxfashions_tagid_order_details','AR':'tbl_aramya_tagid_order_details'}
 
 brand_prefix_dict = {'2': 'TT', '3': 'SU', '4': 'CC', '5': 'SILA', '6': 'HP', '7': 'BH', '8': 'BL', '9': 'NV', '10': 'WEL', '13': 'ALOK', '14': 'CP_AV', 
-                        '15': 'CP_BRAHMA', '16': 'CP_OZ', '17': 'TRI', '18': 'BHG', '19': 'ME', '20': 'ZE', '21':'GC', '22':'IH','23':'CG','25':'FP','24':'SN','27':'SH','28':'MN','26':'CL','29':'RR','30':'RL','31':'HT','32':'ZL','33':'BR','34':'TG'}
+                        '15': 'CP_BRAHMA', '16': 'CP_OZ', '17': 'TRI', '18': 'BHG', '19': 'ME', '20': 'ZE', '21':'GC', '22':'IH','23':'CG','25':'FP','24':'SN','27':'SH','28':'MN','26':'CL','29':'RR','30':'RL','31':'HT','32':'ZL','33':'BR','34':'TG','35':'TS','36':'MF','38':'AR'}
 
 brand_folderNames = {'TT': 'TATA', 'SU': 'Style Union', 'CC': 'Crimson Club', 'BH': 'Big Hello', 'BL': 'BLAZO', 'ALOK': 'ALOK-INDUSTRIES', 'BHG': 'BHG', 
                      'HP': 'HINDUSTAN PENCIL', 'NV': 'NAVNEET', 'TRI': 'TRIDENT', 'WEL': 'WELSPUN', 'ZE': 'ZECODE', 'SILA': 'SILA', 'CP_AV': 'AVIA', 'CP_BRAHMA': 'BRAHMA', 
-                     'CP_OZ': 'OZARCK', 'ME': 'METRO', 'GC': 'Go Colours', 'IH': 'IHome','CG':'Creative Garments','FP':'Focus Prints','SN':'Snitch','SH':'Sheridan','MN':'MANACA','CP_LABEL':'Continuity Label','RR': 'Rare Rabbit','RL':'Retailer Reliance Trends','HT':'Hartex','ZL':'Zeel','BR':'Bear House','TG':'Tiny Girl'}
+                     'CP_OZ': 'OZARCK', 'ME': 'METRO', 'GC': 'Go Colours', 'IH': 'IHome','CG':'Creative Garments','FP':'Focus Prints','SN':'Snitch','SH':'Sheridan','MN':'MANACA','CP_LABEL':'Continuity Label','RR': 'Rare Rabbit','RL':'Retailer Reliance Trends','HT':'Hartex','ZL':'Zeel','BR':'Bear House','TG':'Tiny Girl','TS':'Technosport','MF':'Max Fashions','AR':'Aramya'}
 
 mths_dict = {'JAN': 'January', 'FEB': 'Febuary', 'MAR': 'March', 'APR': 'April', 'MAY': 'May', 'JUN': 'June', 'JUL': 'July', 'AUG': 'August', 'SEP': 'Sepember', 'OCT': 'October', 'NOV': 'November', 'DEC': 'December'}
 
@@ -87,13 +87,20 @@ def get_pi(pi_number):
     return pi
 
 # planned_production_date::date <= '{plan_date}'::date AND
-def getPINumbers(machine, plan_date):
+def getPINumbers(machine, plan_date, factory_location=None):
     results = []
-    if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
-        query = f"""SELECT DISTINCT brand, pi_number, order_status, planned_production_date,epcstatus FROM production_plan WHERE planned_machine = '{machine}' AND STATUS = 'ACTIVE' 
+    if factory_location:
+        if factory_location == 'Head Office':
+            location_condition = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            location_condition = f" AND factory_location = '{factory_location}'"
+    else:
+        location_condition = ""
+    if machine not in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM', 'Sim200-BD']:
+        query = f"""SELECT DISTINCT brand, pi_number, order_status, planned_production_date,epcstatus FROM production_plan WHERE planned_machine = '{machine}' AND STATUS = 'ACTIVE'{location_condition} 
                 AND (order_status = 'To-be-Printed' or order_status = 'To-Print') ORDER BY order_status DESC"""
     else:
-        query = f"""SELECT DISTINCT brand, pi_number, order_status, planned_production_date,epcstatus,planned_production_qty,expecteddeliverydate FROM production_plan WHERE planned_machine = '{machine}' AND STATUS = 'ACTIVE' 
+        query = f"""SELECT DISTINCT brand, pi_number, order_status, planned_production_date,epcstatus,planned_production_qty,expecteddeliverydate FROM production_plan WHERE planned_machine = '{machine}' AND STATUS = 'ACTIVE'{location_condition} 
                 AND (order_status = 'To-be-Printed' or order_status = 'To-Print') ORDER BY order_status DESC"""
     print(query)
         
@@ -128,13 +135,19 @@ def determine_shift(date):
         return 'Third'
     
 
-def get_distinct_ean(pi_number, machine):
+def get_distinct_ean(pi_number, machine, factory_location=None):
     conn = None
     try:
         params = config()
         conn = psycopg2.connect(**params)
         cur = conn.cursor()
-        sql = f"""SELECT DISTINCT ean_number FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print')"""
+        loc_cond = ""
+        if factory_location:
+            if factory_location == 'Head Office':
+                loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+            else:
+                loc_cond = f" AND factory_location = '{factory_location}'"
+        sql = f"""SELECT DISTINCT ean_number FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print'){loc_cond}"""
         # print(sql)
         cur.execute(sql)
         row = cur.fetchall()
@@ -149,7 +162,7 @@ def get_distinct_ean(pi_number, machine):
             conn.close()
 
 
-def get_ean_today(pi_number, machine):
+def get_ean_today(pi_number, machine, factory_location=None):
     today = datetime.today()
     formatted_date = today.strftime("%Y-%m-%d")
     plan_date = formatted_date
@@ -158,7 +171,13 @@ def get_ean_today(pi_number, machine):
         params = config()
         conn = psycopg2.connect(**params)
         cur = conn.cursor()
-        sql = f"""SELECT DISTINCT ean_number FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print')"""
+        loc_cond = ""
+        if factory_location:
+            if factory_location == 'Head Office':
+                loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+            else:
+                loc_cond = f" AND factory_location = '{factory_location}'"
+        sql = f"""SELECT DISTINCT ean_number FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print'){loc_cond}"""
         cur.execute(sql)
         row = cur.fetchall()
         res = [str(int(i[0])) for i in row]
@@ -171,7 +190,7 @@ def get_ean_today(pi_number, machine):
         if conn is not None:
             conn.close()
 
-def get_po_today(pi_number, machine):
+def get_po_today(pi_number, machine, factory_location=None):
     today = datetime.today()
     formatted_date = today.strftime("%Y-%m-%d")
     plan_date = formatted_date
@@ -180,7 +199,13 @@ def get_po_today(pi_number, machine):
         params = config()
         conn = psycopg2.connect(**params)
         cur = conn.cursor()
-        sql = f"""SELECT DISTINCT purchorder FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print')"""
+        loc_cond = ""
+        if factory_location:
+            if factory_location == 'Head Office':
+                loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+            else:
+                loc_cond = f" AND factory_location = '{factory_location}'"
+        sql = f"""SELECT DISTINCT purchorder FROM public.production_plan WHERE pi_number = '{pi_number}' AND planned_machine = '{machine}' AND STATUS = 'ACTIVE' AND (order_status='To-be-Printed' or order_status='To-Print'){loc_cond}"""
         cur.execute(sql)
         row = cur.fetchall()
         res = [str(int(i[0])) for i in row]
@@ -251,6 +276,12 @@ def get_pi_details_1(brand, pi_number, machine):
         query = f"""SELECT ean_number, status, po_tot_qty, size, colour, 0 bad_quantity FROM tbl_reliance_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND machine = '{machine}'"""        
     elif brand =='HT':
         query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_hartex_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND machine = '{machine}'"""        
+    elif brand =='TS':
+        query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_technosport_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND machine = '{machine}'"""        
+    elif brand =='MF':
+        query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_maxfashions_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND machine = '{machine}'"""        
+    elif brand =='AR':
+        query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_aramya_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND machine = '{machine}'"""        
     elif brand in ['CP_AV', 'CP_BRAHMA', 'CP_OZ']:
         query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_continuity_printer_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND machine = '{machine}'"""
     # print(query)
@@ -337,6 +368,12 @@ def get_pi_details_2(brand, pi_number, machine):
         query = f"""SELECT ean_number, status, po_tot_qty, size, colour, 0 bad_quantity FROM tbl_reliance_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND ean_number IN ({eanList}) AND machine = '{machine}' ORDER BY ean_number"""    
     elif brand == 'HT':
         query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_hartex_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND ean_number IN ({eanList}) AND machine = '{machine}' ORDER BY ean_number"""    
+    elif brand == 'TS':
+        query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_technosport_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND ean_number IN ({eanList}) AND machine = '{machine}' ORDER BY ean_number"""    
+    elif brand == 'MF':
+        query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_maxfashions_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND ean_number IN ({eanList}) AND machine = '{machine}' ORDER BY ean_number"""    
+    elif brand == 'AR':
+        query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_aramya_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND ean_number IN ({eanList}) AND machine = '{machine}' ORDER BY ean_number"""    
     elif brand in ['CP_AV', 'CP_BRAHMA', 'CP_OZ']:
         query = f"""SELECT ean_number, status, po_tot_qty, 0 bad_quantity FROM tbl_continuity_printer_tagid_order WHERE (status='To-be-Printed' or status='To-Print') AND CAST(po_tot_qty AS integer) > 0 AND pi_number ='{pi_number}' AND ean_number IN ({eanList}) AND machine = '{machine}'"""
     print(query)   
@@ -413,9 +450,15 @@ def get_pi_details_3(brand, pi_number, machine):
         query = f"""SELECT o.ean_number, p.order_status, o.po_tot_qty, size, colour, 0 bad_quantity FROM public.tbl_reliance_tagid_order o, production_plan p WHERE CAST(o.po_tot_qty AS integer) > 0 AND o.pi_number ='{pi_number}' AND o.machine = '{machine}' AND o.pi_number=p.pi_number AND p.status='ACTIVE' AND p.order_status != 'Printed' ORDER BY o.ean_number"""
     elif brand == 'HT':
         query = f"""SELECT o.ean_number, p.order_status, o.po_tot_qty, 0 bad_quantity FROM public.tbl_hartex_tagid_order o, production_plan p WHERE CAST(o.po_tot_qty AS integer) > 0 AND o.pi_number ='{pi_number}' AND o.machine = '{machine}' AND o.pi_number=p.pi_number AND p.status='ACTIVE' AND p.order_status != 'Printed' ORDER BY o.ean_number"""
+    elif brand == 'TS':
+        query = f"""SELECT o.ean_number, p.order_status, o.po_tot_qty, 0 bad_quantity FROM public.tbl_technosport_tagid_order o, production_plan p WHERE CAST(o.po_tot_qty AS integer) > 0 AND o.pi_number ='{pi_number}' AND o.machine = '{machine}' AND o.pi_number=p.pi_number AND p.status='ACTIVE' AND p.order_status != 'Printed' ORDER BY o.ean_number"""
+    elif brand == 'MF':
+        query = f"""SELECT o.ean_number, p.order_status, o.po_tot_qty, 0 bad_quantity FROM public.tbl_maxfashions_tagid_order o, production_plan p WHERE CAST(o.po_tot_qty AS integer) > 0 AND o.pi_number ='{pi_number}' AND o.machine = '{machine}' AND o.pi_number=p.pi_number AND p.status='ACTIVE' AND p.order_status != 'Printed' ORDER BY o.ean_number"""
+    elif brand == 'AR':
+        query = f"""SELECT o.ean_number, p.order_status, o.po_tot_qty, 0 bad_quantity FROM public.tbl_aramya_tagid_order o, production_plan p WHERE CAST(o.po_tot_qty AS integer) > 0 AND o.pi_number ='{pi_number}' AND o.machine = '{machine}' AND o.pi_number=p.pi_number AND p.status='ACTIVE' AND p.order_status != 'Printed' ORDER BY o.ean_number"""
     elif brand in ['CP_AV', 'CP_BRAHMA', 'CP_OZ']:
         query = f"""SELECT o.ean_number, p.order_status, o.po_tot_qty, 0 bad_quantity FROM tbl_continuity_printer_tagid_order o, production_plan p WHERE CAST(o.po_tot_qty AS integer) > 0 AND o.pi_number ='{pi_number}' AND o.machine = '{machine}' AND o.pi_number=p.pi_number AND p.status='ACTIVE' AND p.order_status != 'Printed' ORDER BY o.ean_number"""
-    # print(query)
+    print(query)
     conn = None
     try:
         params = config()
@@ -439,7 +482,7 @@ def getQtyCheck(brand, machine, pi_number, ean_number, purch_order):
     ean_no = str(ean_number).replace('[','').replace(']','')
     purchorder = str(purch_order).replace('[','').replace(']','')
     
-    if machine in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM']:
+    if machine in ['PL', 'CLS', 'SIM', 'SIM2', 'SIM3', 'RIM', 'Sim200-BD']:
         if brand in ['SU', 'WEL', 'TRI', 'TT']:
             query1 = f"SELECT SUM(CAST(quantity AS integer)) FROM {tbl_orders} WHERE pi_number = '{pi_number}' AND machine='{machine}'"
         else:
@@ -500,20 +543,26 @@ def getQtyCheck(brand, machine, pi_number, ean_number, purch_order):
 
 
 # update order and details table 
-def update_orders_tbl(brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder):
-    # print(brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder)
+def update_orders_tbl(brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder, fg_code=None):
+    if isinstance(fg_code, list):
+        fg_code = fg_code[0] if len(fg_code) > 0 else None
+    if fg_code == "" or fg_code == "None":
+        fg_code = None
+
+    fg_clause = f", production_fg_code='{fg_code}'" if fg_code else ""
+
     if brand in ['TT']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND purchorder IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND purchorder IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
     elif brand in ['GC']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND po_number IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND po_number IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
     elif brand in ['TRI']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND stock_segment IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND stock_segment IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
     elif brand in ['WEL']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND so_no IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND so_no IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
     elif brand in ['SU']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}'"""
-    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'CC', 'BH', 'ZE','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG']:
-        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at ='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}'"""
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updatedon='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}'"""
+    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'CC', 'BH', 'ZE','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG','TS','MF','AR']:
+        query_orders = f"""UPDATE {tbl_orders} SET status='Printed', updated_at ='{updated_on}'{fg_clause} WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}'"""
                
     # print(query_orders)
     conn = None
@@ -534,6 +583,7 @@ def update_orders_tbl(brand, tbl_orders, updated_on, pi_number, ean_no, machine,
         if conn is not None:
             conn.close()
 
+
 def update_details_tbl(brand, tbl_orders_details, updated_on, pi_number, ean_no, machine, purchorder):
     if brand in ['TT']:
         query_details = f"""UPDATE {tbl_orders_details} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND purchorder IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
@@ -545,7 +595,7 @@ def update_details_tbl(brand, tbl_orders_details, updated_on, pi_number, ean_no,
         query_details = f"""UPDATE {tbl_orders_details} SET status='Printed', updated_at='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND so_no IN ({purchorder}) AND status='To-Print' AND machine='{machine}'"""
     elif brand in ['SU']:
         query_details = f"""UPDATE {tbl_orders_details} SET status='Printed', updatedon='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}'"""
-    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'CC', 'BH', 'ZE','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG']:
+    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'CC', 'BH', 'ZE','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG','TS','MF','AR']:
         query_details = f"""UPDATE {tbl_orders_details} SET status='Printed', updated_at='{updated_on}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND status='To-Print' AND machine='{machine}'"""
             
     # print(query_details)
@@ -567,6 +617,43 @@ def update_details_tbl(brand, tbl_orders_details, updated_on, pi_number, ean_no,
         if conn is not None:
             conn.close()
 
+def Update_Prouduction_For_plclssim(brand, tbl_orders, updated_on, pi_number, ean_no, machine, purchorder, fg_code=None):
+    if isinstance(fg_code, list):
+        fg_code = fg_code[0] if len(fg_code) > 0 else None
+    if fg_code == "" or fg_code == "None" or fg_code is None:
+        return 0
+
+    if brand in ['TT']:
+        query_orders = f"""UPDATE {tbl_orders} SET production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND purchorder IN ({purchorder}) AND machine='{machine}'"""
+    elif brand in ['GC']:
+        query_orders = f"""UPDATE {tbl_orders} SET production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND po_number IN ({purchorder}) AND machine='{machine}'"""
+    elif brand in ['TRI']:
+        query_orders = f"""UPDATE {tbl_orders} SET production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND stock_segment IN ({purchorder}) AND machine='{machine}'"""
+    elif brand in ['WEL']:
+        query_orders = f"""UPDATE {tbl_orders} SET production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND so_no IN ({purchorder}) AND machine='{machine}'"""
+    elif brand in ['SU']:
+        query_orders = f"""UPDATE {tbl_orders} SET production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND machine='{machine}'"""
+    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK', 'CC', 'BH', 'ZE','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG','TS','MF','AR']:
+        query_orders = f"""UPDATE {tbl_orders} SET production_fg_code='{fg_code}' WHERE pi_number='{pi_number}' AND ean_number IN ({ean_no}) AND machine='{machine}'"""
+               
+    # print(query_orders)
+    conn = None
+    updated_rows = 0
+    try:
+        params = config()
+        conn = psycopg2.connect(**params)
+        cur = conn.cursor()
+        cur.execute(query_orders)
+        updated_rows = cur.rowcount
+        conn.commit()
+        cur.close()
+        return updated_rows
+    except (Exception, psycopg2.DatabaseError) as error:
+        PrintException()
+        print(error)
+    finally:
+        if conn is not None:
+            conn.close()
 
 # distinct status from orders table
 def get_distinct_status(tbl_orders, pi_number, machine):
@@ -589,8 +676,14 @@ def get_distinct_status(tbl_orders, pi_number, machine):
             conn.close()
 
 # distinct ean number from production plan
-def get_distinct_eanno(pi_number, machine):
-    query = f"""SELECT DISTINCT ean_number FROM production_plan WHERE pi_number='{pi_number}' AND planned_machine='{machine}' AND STATUS = 'ACTIVE'"""
+def get_distinct_eanno(pi_number, machine, factory_location=None):
+    loc_cond = ""
+    if factory_location:
+        if factory_location == 'Head Office':
+            loc_cond = " AND (factory_location = 'Head Office' OR factory_location IS NULL)"
+        else:
+            loc_cond = f" AND factory_location = '{factory_location}'"
+    query = f"""SELECT DISTINCT ean_number FROM production_plan WHERE pi_number='{pi_number}' AND planned_machine='{machine}' AND STATUS = 'ACTIVE'{loc_cond}"""
     # print(query)
     conn = None
     try:
@@ -625,9 +718,9 @@ def update_order_status(conn, brand, pi_number, ean_number, machine, purch_order
         sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND stock_segment='{purch_order}' AND machine='{machine}' AND status != 'Printed'"""
     elif brand in ['SU', 'CC', 'BH', 'ZE', 'ME']:
         sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
-    elif brand in ['WEL', 'HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG']:
+    elif brand in ['WEL', 'HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG','TS','MF','AR']:
         sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-Print', allocatedon='{allocated_on}' WHERE pi_number='{pi_number}' AND ean_number='{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
-    # print(sql_query_orders)
+    print(sql_query_orders)
     # conn = None
     updated_rows = 0
     try:
@@ -736,7 +829,7 @@ def update_order_status_failed(pi_number, ean_number, machine, purch_order, fetc
     elif brand in ['SU', 'CC', 'BH', 'ZE', 'ME']:
         sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-be-Printed' WHERE pi_number='{pi_number}' AND ean_number = '{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
         sql_query_details = f"""UPDATE {tbl_orders_details} SET status='To-be-Printed' WHERE pi_number='{pi_number}' AND ean_number = '{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
-    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG']:
+    elif brand in ['HP', 'NV', 'HP', 'BHG', 'BL', 'CP_AV', 'CP_BRAHMA', 'CP_OZ', 'ALOK','IH','CG','FP','SN','SH','MN','CL','RR','RL','HT','ZL','BR','TG','TS','MF','AR']:
         sql_query_orders = f"""UPDATE {tbl_orders} SET status='To-be-Printed' WHERE pi_number='{pi_number}' AND ean_number = '{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
         sql_query_details = f"""UPDATE {tbl_orders_details} SET status='To-be-Printed' WHERE pi_number='{pi_number}' AND ean_number = '{ean_number}' AND machine='{machine}' AND status != 'Printed'"""
     

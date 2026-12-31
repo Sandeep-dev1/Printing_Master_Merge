@@ -29,6 +29,7 @@ const Novex = () => {
     const [userLastName, setuserLastName] = useState('');
     const [MachineNO, setMachineNO] = useState('');
     const [UserRole, setUserRole] = useState('');
+    const [FactoryLocation, setFactoryLocation] = useState('');
     const [piDetails, setPiDetails] = useState([]);
     const [selectedRows, setSelectedRows] = useState(new Set());
     const [isSelectAllChecked, setIsSelectAllChecked] = useState(false);
@@ -161,6 +162,7 @@ const Novex = () => {
             setMachineNO(userData.user_info);
             setUserName(userData.username);
             setUserRole(userData.user_role);
+            setFactoryLocation(userData.factory_location || 'Head Office');
         }
 
         startCountdown();
@@ -198,7 +200,12 @@ const Novex = () => {
             const fetchData = async () => {
 
                 try {
-                    const response = await axios.get(`${Server}/api/Printing_API/getPINumber?machine=${MachineNO}`);
+                    const cookieData = Cookies.get('userData') ? JSON.parse(Cookies.get('userData')) : null;
+                    const loc = (cookieData && cookieData.factory_location) || FactoryLocation;
+                    const url = loc
+                        ? `${Server}/api/Printing_API/getPINumber?machine=${MachineNO}&factory_location=${encodeURIComponent(loc)}`
+                        : `${Server}/api/Printing_API/getPINumber?machine=${MachineNO}`;
+                    const response = await axios.get(url);
                     const piData = response.data;
                     const toPrintPI = piData.find(item => item.status === "To-Print")?.pi_number || null;
                     setToPrintPI(toPrintPI);
@@ -562,12 +569,16 @@ const Novex = () => {
                 const detail = piDetails[index];
                 return detail.purchorder || "";
             });
+            const fgCodesList = Array.from(selectedRows).map((index) => {
+                return fgCodes[index] || "";
+            });
             const selectedData = {
                 pi_number: selectedItem || "",
                 ean_number: eanNumbers,
                 purch_order: Purchorder,
                 machine: MachineNO || "",
                 force_update: 'NO',
+                fg_code: fgCodesList,
             };
 
             console.log("Selected Data:", selectedData);
@@ -833,7 +844,7 @@ const Novex = () => {
                 </>
             );
         }
-        if (selectedItem.startsWith('SN') || selectedItem.startsWith('FP') || selectedItem.startsWith('CG') || selectedItem.startsWith('IH') || selectedItem.startsWith('GC') || selectedItem.startsWith('SH') || selectedItem.startsWith('MN') || selectedItem.startsWith('CL') || selectedItem.startsWith('RR') || selectedItem.startsWith('RL') || selectedItem.startsWith('HT') || selectedItem.startsWith('BR') || selectedItem.startsWith('TG')) {
+        if (selectedItem.startsWith('SN') || selectedItem.startsWith('FP') || selectedItem.startsWith('CG') || selectedItem.startsWith('IH') || selectedItem.startsWith('GC') || selectedItem.startsWith('SH') || selectedItem.startsWith('MN') || selectedItem.startsWith('CL') || selectedItem.startsWith('RR') || selectedItem.startsWith('RL') || selectedItem.startsWith('HT') || selectedItem.startsWith('BR') || selectedItem.startsWith('TG') || selectedItem.startsWith('TS')) {
             return (
                 <>
                     <option value="">Select File Type</option>
@@ -974,6 +985,7 @@ const Novex = () => {
                             <option value="HT">Hartex</option>
                             <option value="BR">The Bear House</option>
                             <option value="TG">Tiny Girl</option>
+                            <option value="TS">Techno Sport</option>
 
                         </select>
                     </div>
@@ -986,7 +998,10 @@ const Novex = () => {
                             <option value="Third">Third</option>
                         </select>
                     </div>
-                    <div className='Pcs_Container_Header_machine_no'><h6>Machine No-{MachineNO}</h6></div>
+                    <div className='Pcs_Container_Header_machine_no' style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                        <h6>Machine No-{MachineNO}</h6>
+                        <h6>Location-{FactoryLocation || 'Head Office'}</h6>
+                    </div>
                     <div className='Pcs_Container_Header_Username'>
                         <CgProfile color='rgb(57, 112, 231)' size={30} />
                         <h3>{UserFirstName} {userLastName}</h3>
